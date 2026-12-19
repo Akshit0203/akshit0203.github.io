@@ -68,21 +68,16 @@
   }, { threshold: 0.6 });
   $$('[data-count]').forEach(el => cio.observe(el));
 
-  /* ---------- typed role ---------- */
+  /* ---------- role ticker: titles scroll side by side in an endless loop ---------- */
   const typed = $('.typed');
   if (typed && !reduced) {
     const words = JSON.parse(typed.dataset.words);
-    let w = 0, i = words[0].length, del = true;
-    const step = () => {
-      const word = words[w];
-      i += del ? -1 : 1;
-      typed.textContent = word.slice(0, i);
-      let wait = del ? 40 : 85;
-      if (!del && i === word.length) { del = true; wait = 2200; }
-      else if (del && i === 0) { del = false; w = (w + 1) % words.length; wait = 350; }
-      setTimeout(step, wait);
-    };
-    setTimeout(step, 2600);
+    const role = typed.closest('.role');
+    const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const group = () => words.map(w => `<span class="tk-item">${esc(w)}</span><i class="tk-sep" aria-hidden="true">◆</i>`).join('');
+    role.classList.add('ticker');
+    role.setAttribute('aria-label', words.join(', '));
+    role.innerHTML = `<span class="tk-track" aria-hidden="true"><span class="tk-group">${group()}</span><span class="tk-group">${group()}</span></span>`;
   }
 
   /* ---------- spotlight on cards ---------- */
@@ -142,7 +137,7 @@
     const ctx = cv.getContext('2d');
     let W, H, pts = [], stars = [], mouse = { x: -9999, y: -9999 }, t = 0;
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    const P = [157, 107, 255], B = [77, 141, 255];
+    const P = [70, 120, 255], B = [110, 190, 255];
     const mix = k => P.map((c, i) => Math.round(c + (B[i] - c) * k)).join(',');
     const resize = () => {
       W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
@@ -170,7 +165,7 @@
       for (const st of stars) {
         const y = ((st.y - sy * st.z * .12) % H + H) % H;
         const a = (.25 + .75 * Math.abs(Math.sin(t * st.sp + st.ph))) * st.z * .8;
-        ctx.fillStyle = st.hue > .7 ? `rgba(${mix(st.hue)},${a})` : `rgba(235,230,255,${a})`;
+        ctx.fillStyle = st.hue > .7 ? `rgba(${mix(st.hue)},${a})` : `rgba(225,235,255,${a})`;
         ctx.beginPath(); ctx.arc(st.x, y, st.r, 0, 6.283); ctx.fill();
       }
       // drifting constellation network
@@ -196,12 +191,42 @@
         }
         ctx.fillStyle = `rgba(${col},.12)`;
         ctx.beginPath(); ctx.arc(p.x, p.y, 5 * dpr, 0, 6.283); ctx.fill();
-        ctx.fillStyle = 'rgba(232,224,255,.85)';
+        ctx.fillStyle = 'rgba(220,234,255,.85)';
         ctx.beginPath(); ctx.arc(p.x, p.y, 1.5 * dpr, 0, 6.283); ctx.fill();
       }
       requestAnimationFrame(frame);
     };
     frame();
+  }
+
+  /* ---------- machine writeups ---------- */
+  const wuBox = $('#wu-cards'), wuFilters = $('#wu-filters');
+  if (wuBox && window.WRITEUPS) {
+    const e = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const fmt = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '';
+    const data = window.WRITEUPS;
+    const card = w => `
+      <a class="wu-card" data-cat="${w.cat}" href="writeups/${e(w.slug)}.html">
+        <div class="wu-top"><span class="wu-plat">${e(w.platform)}</span><span class="wu-dom" data-cat="${e(w.cat)}">${e(w.cat === 'ad' ? w.catLabel : w.os)}</span><span class="wu-when">${fmt(w.date)}</span></div>
+        <h3>${e(w.name)}</h3>
+        <p class="wu-chain">${w.path.map(e).join(' <b>\u2192</b> ')}</p>
+        <div class="tags">${w.tags.slice(0, 5).map(t => `<span class="tag">${e(t)}</span>`).join('')}</div>
+        <span class="wu-read">read writeup <svg><use href="#i-arrow"/></svg></span>
+      </a>`;
+    const render = cat => { wuBox.innerHTML = data.filter(w => cat === 'all' || w.cat === cat).map(card).join(''); };
+    if (wuFilters) {
+      const cats = [...new Set(data.map(w => w.cat))];
+      const label = { ad: 'Active Directory', linux: 'Linux', windows: 'Windows' };
+      const count = c => data.filter(w => w.cat === c).length;
+      wuFilters.innerHTML = `<button class="filter on" data-wf="all">all <span>${data.length}</span></button>`
+        + cats.map(c => `<button class="filter" data-wf="${c}">${label[c] || c} <span>${count(c)}</span></button>`).join('');
+      wuFilters.addEventListener('click', ev => {
+        const b = ev.target.closest('.filter'); if (!b) return;
+        wuFilters.querySelectorAll('.filter').forEach(x => x.classList.toggle('on', x === b));
+        render(b.dataset.wf);
+      });
+    }
+    render('all');
   }
 
   /* ---------- interactive terminal ---------- */

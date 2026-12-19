@@ -5,11 +5,11 @@
    url:  public verification link (optional)
    ========================================================= */
 window.CERT_CATEGORIES = {
-  off:   { label: 'offensive',        color: '#9d6bff' },
+  off:   { label: 'offensive',        color: '#6ba3ff' },
   def:   { label: 'defensive & forensics', color: '#4d8dff' },
   cloud: { label: 'cloud',            color: '#38bdf8' },
-  net:   { label: 'networking',       color: '#c084fc' },
-  ai:    { label: 'ai',               color: '#818cf8' },
+  net:   { label: 'networking',       color: '#84affc' },
+  ai:    { label: 'ai',               color: '#81b4f8' },
   prog:  { label: 'programming & dev', color: '#7dd3fc' },
   other: { label: 'other',            color: '#94a3b8' }
 };

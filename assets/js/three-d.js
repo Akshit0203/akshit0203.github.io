@@ -12,7 +12,7 @@
 
   /* ---------- 1. 3D tilt on cards ---------- */
   if (finePointer) {
-    const cards = document.querySelectorAll('.proj, .skill, .aw, .cf, .stat, .talk, .vol, .tl-card, .cert');
+    const cards = document.querySelectorAll('.proj, .skill, .aw, .cf, .stat, .talk, .vol, .tl-card, .cert, .wu-card');
     cards.forEach(el => {
       el.classList.add('tilt3d');
       el.addEventListener('pointermove', e => {
