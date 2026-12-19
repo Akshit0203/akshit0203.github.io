@@ -32,6 +32,8 @@
   <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
 </svg>
 
+<div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="bg-grid" aria-hidden="true"></div>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="bg-glow" aria-hidden="true"></div>
 <div class="noise" aria-hidden="true"></div>
@@ -47,8 +49,9 @@
       <a href="#experience"><span class="n">03.</span>experience</a>
       <a href="#projects"><span class="n">04.</span>projects</a>
       <a href="#certifications"><span class="n">05.</span>certs</a>
-      <a href="#awards"><span class="n">06.</span>awards</a>
+      <a href="#awards"><span class="n">06.</span>recognition</a>
       <a href="#volunteering"><span class="n">07.</span>volunteer</a>
+      <a href="#profiles"><span class="n">08.</span>profiles</a>
       <a class="btn-sm" href="#contact">contact</a>
     </nav>
   </div>
@@ -57,12 +60,13 @@
 <main>
 <!-- ================= HERO ================= -->
 <section class="hero" id="home">
+  <div class="floor" aria-hidden="true"></div>
   <div class="wrap">
-    <div>
+    <div class="hero-copy">
       <div class="status reveal"><i></i>Open to full-time pentest &amp; AI security roles</div>
       <p class="hi reveal">$ whoami</p>
       <h1 class="reveal"><span class="grad">Akshit</span></h1>
-      <p class="role reveal" aria-live="polite"><span class="typed" data-words='["Penetration Tester","Active Directory Attacker","Web App Hacker","AI Security Researcher"]'>Penetration Tester</span><span class="caret" aria-hidden="true"></span></p>
+      <p class="role reveal" aria-live="polite"><span class="typed" data-words='["Penetration Tester","Active Directory Attacker","Web App Pentester","AI Security Researcher"]'>Penetration Tester</span><span class="caret" aria-hidden="true"></span></p>
       <p class="lead reveal">I look for ways into networks and applications, then explain clearly how to close them.</p>
       <div class="cta reveal">
         <a class="btn primary" href="#projects">View my work <svg><use href="#i-arrow"/></svg></a>
@@ -73,14 +77,6 @@
         <span class="badge hot">OSCP+</span><span class="badge hot">PNPT</span><span class="badge hot">eCPPT</span>
         <span class="badge">CEH Practical</span><span class="badge">CHFI</span><span class="badge">Security+</span><span class="badge">AWS SAA</span><span class="badge">CCNA</span><span class="badge hot">TryHackMe Top 1%</span>
       </div>
-    </div>
-
-    <div class="term reveal" aria-label="Interactive terminal">
-      <div class="term-bar"><i></i><i></i><i></i><span>akshit@kali: ~</span></div>
-      <div class="term-body" id="term-body">
-        <noscript><div class="ln o">Enable JavaScript to use the interactive terminal.</div></noscript>
-      </div>
-      <div class="term-hint"><span>type <kbd>help</kbd> to explore</span><span><kbd>↑</kbd> history · <kbd>tab</kbd> complete</span></div>
     </div>
   </div>
   <a class="scroll-cue" href="#about">scroll</a>
@@ -213,6 +209,7 @@
         <article class="tl-card">
           <div class="tl-top"><h3>SDR Waveform Development &amp; RF Security Researcher</h3><span class="when">May 2025</span></div>
           <p class="org"><b>Indian Army</b> · Signals Tech Eval &amp; Adaptation Group (STEAG) · Central Delhi · On-site</p>
+          <p class="award">🏆 Selected through a national-level evaluation for SDR and RF security research with the Indian Army</p>
           <ul>
             <li>Worked on tactical wireless protocol research and software-defined radio security initiatives within STEAG.</li>
             <li>Used SDRs including USRP and HackRF with GNU Radio for wireless protocol analysis and signal exploitation.</li>
@@ -299,7 +296,7 @@
           <ul>
             <li>Conducted Wi-Fi security testing — WPS attacks, rogue AP analysis and packet sniffing across 2.4 GHz and 5 GHz.</li>
             <li>Performed MITM attacks with Bettercap; captured and analyzed traffic to identify weaknesses.</li>
-            <li>Researched and tested Flipper Zero for wireless security and hardware hacking.</li>
+            <li>Researched and tested Flipper Zero for wireless and hardware security research.</li>
             <li>Analyzed password hashing (MD5, SHA-1, SHA-256) and evaluated cracking and salting techniques; documented attacks and mitigations through CTF practice.</li>
           </ul>
           <div class="tag-row"><span class="tag">Wi-Fi Security</span><span class="tag">Bettercap</span><span class="tag">Flipper Zero</span></div>
@@ -313,6 +310,15 @@
           <p class="award">🎓 Grade: 8/10 (3.43/4.00)</p>
           <p class="course-lbl">Relevant coursework</p>
           <div class="tag-row"><span class="tag">Ethical Hacking</span><span class="tag">Cyber Security Framework</span><span class="tag">Computer Networks</span><span class="tag">Operating Systems</span><span class="tag">Linux Administration</span><span class="tag">Cloud Computing</span><span class="tag">AWS Solutions Architect</span><span class="tag">Python Programming</span><span class="tag">Data Structures &amp; Algorithms</span></div>
+        </article>
+      </div>
+      <div class="tl-item edu reveal">
+        <article class="tl-card">
+          <div class="tl-top"><h3>Senior Secondary Education (CBSE), Science</h3><span class="when">Apr 2013 – Jul 2022</span></div>
+          <p class="org"><b>Bal Bharati Public School, Ganga Ram Hospital Marg</b> · Education</p>
+          <p class="award">🎓 Grade: 92%</p>
+          <p class="course-lbl">Subjects</p>
+          <div class="tag-row"><span class="tag">Physics</span><span class="tag">Chemistry</span><span class="tag">Mathematics</span></div>
         </article>
       </div>
     </div>
@@ -347,11 +353,8 @@
       <p>100+ certifications across offensive security, defence, cloud, networking and AI — most with a public verification link.</p>
     </div>
 
-    <div class="cert-feature">
-      <a class="cf reveal" href="https://credentials.offsec.com/122cd1ee-f9f3-411f-bf6e-58fb8d64fcd1" target="_blank" rel="noopener"><div class="seal"><svg><use href="#i-shield"/></svg></div><div class="name">OSCP+</div><div class="full">OffSec Certified Professional+</div><div class="by">OffSec · Dec 2026 <span class="cf-v">verify ↗</span></div></a>
-      <a class="cf reveal" href="https://certified.tcm-sec.com/494482db-316d-4752-a0a1-2a803d1b2e39#acc.JvBGpa2s" target="_blank" rel="noopener"><div class="seal"><svg><use href="#i-shield"/></svg></div><div class="name">PNPT</div><div class="full">Practical Network Penetration Tester</div><div class="by">TCM Security · Nov 2026 <span class="cf-v">verify ↗</span></div></a>
-      <a class="cf reveal" href="https://certs.ine.com/b680f15b-7f78-44bf-a835-98d2e45f819a#acc.9Wqa7Ayj" target="_blank" rel="noopener"><div class="seal"><svg><use href="#i-shield"/></svg></div><div class="name">eCPPT</div><div class="full">Certified Professional Penetration Tester</div><div class="by">INE Security · Nov 2026 <span class="cf-v">verify ↗</span></div></a>
-    </div>
+    <p class="sub-lbl reveal">// highlighted certifications</p>
+    <div class="cert-feature reveal" id="cert-feature"></div>
 
     <div class="cert-tools reveal">
       <div class="filters" id="cert-filters" role="group" aria-label="Filter certifications"></div>
@@ -393,11 +396,12 @@
       </article>
 
       <article class="aw reveal">
-        <div class="aw-top"><span class="aw-big">1 of 1,000</span><span class="when">Jul 2026</span></div>
-        <h3>Selected for EC-Council Hackers4Humanity</h3>
+        <div class="aw-top"><span class="aw-big">Global Selection</span><span class="when">Jul 2026</span></div>
+        <h3>EC-Council Hackers4Humanity</h3>
         <p class="aw-by">EC-Council · Global initiative</p>
-        <p>Chosen through a competitive global selection as one of 1,000 elite penetration testers, and awarded a fully sponsored <b>C|PENT AI</b> exam voucher.</p>
-        <p>Participation unlocks $1,000 in cybersecurity training credits for nonprofit partners, and every completed attempt contributes $250 toward training underserved communities.</p>
+        <p>Selected for a fully sponsored <b>C|PENT AI</b> exam attempt under Hackers4Humanity, EC-Council's global call to <b>1,000 of the world's best penetration testers</b> to unlock $1 million in cybersecurity training for underserved communities.</p>
+        <p>Every tester who passes earns $1,000 in training and certification credits for nonprofit partners. A score of 90% or more also earns LPT (Master) and a place in the Hacker Halted 2026 Hall of Fame.</p>
+        <div class="aw-links"><a class="aw-link" href="https://www.eccouncil.org/hackers4humanity/" target="_blank" rel="noopener">About the initiative <svg><use href="#i-ext"/></svg></a></div>
       </article>
 
       <article class="aw reveal">
@@ -443,7 +447,7 @@
         <div>
           <div class="talk-top"><h3>Cybersecurity Technical Guidance Speaker</h3><span class="when">Nov 2025</span></div>
           <p class="aw-by">Jaipur National University</p>
-          <p class="talk-stat">Ethical hacking, pentesting, network security, VAPT and SecOps — plus certification paths, labs, CTFs and career readiness</p>
+          <p class="talk-stat">Penetration testing, network security, VAPT and SecOps — plus certification paths, labs, CTFs and career readiness</p>
         </div>
       </article>
       <article class="talk reveal">
@@ -502,15 +506,51 @@
   </div>
 </section>
 
+<!-- ================= PROFILES ================= -->
+<section class="section" id="profiles">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">08 / profiles</p><h2>Where I train</h2></div>
+      <p>Hands-on security and coding platforms I use to keep my skills sharp, with live public profiles.</p>
+    </div>
+    <div class="aw-grid plat-grid">
+      <article class="aw plat reveal">
+        <div class="aw-top"><div><p class="plat-name">TryHackMe</p><div class="aw-big">Top 1%</div></div><span class="plat-badge">Rank 0xD</span></div>
+        <h3>Global ranking</h3>
+        <div class="aw-stats "><div><b>250+</b><span>rooms solved</span></div><div><b>24K+</b><span>points</span></div><div><b>377</b><span>day streak</span></div><div><b>37+</b><span>badges</span></div></div>
+        <a class="aw-link" href="https://tryhackme.com/p/Akshit1" target="_blank" rel="noopener">View profile <svg><use href="#i-ext"/></svg></a>
+      </article>
+      <article class="aw plat reveal">
+        <div class="aw-top"><div><p class="plat-name">OffSec Proving Grounds</p><div class="aw-big">#850</div></div><span class="plat-badge">Level 24</span></div>
+        <h3>of 6,440+ on OffSec India</h3>
+        <div class="aw-stats "><div><b>42</b><span>labs solved</span></div><div><b>80</b><span>flags captured</span></div><div><b>24</b><span>level</span></div><div><b>2K+</b><span>XP</span></div></div>
+        <a class="aw-link" href="https://portal.offsec.com/public-profile/c121affc-1734-491c-b3ba-a89708dd20df" target="_blank" rel="noopener">View profile <svg><use href="#i-ext"/></svg></a>
+      </article>
+      <article class="aw plat reveal">
+        <div class="aw-top"><div><p class="plat-name">Hack The Box</p><div class="aw-big">Level 35</div></div><span class="plat-badge">Skilled rank</span></div>
+        <h3>Skilled rank on HTB</h3>
+        <div class="aw-stats s3"><div><b>35</b><span>level</span></div><div><b>15K+</b><span>XP earned</span></div><div><b>17</b><span>badges</span></div></div>
+        <a class="aw-link" href="https://profile.hackthebox.com/profile/019e033a-76c7-7048-87eb-fa34953f2ffb" target="_blank" rel="noopener">View profile <svg><use href="#i-ext"/></svg></a>
+      </article>
+      <article class="aw plat reveal">
+        <div class="aw-top"><div><p class="plat-name">NeetCode</p><div class="aw-big">Top 12.2%</div></div><span class="plat-badge">Python · DSA</span></div>
+        <h3>Python and Data Structures & Algorithms</h3>
+        <div class="aw-stats s2"><div><b>71</b><span>problems solved</span></div><div><b>12.2%</b><span>top ranking</span></div></div>
+        <a class="aw-link" href="https://neetcode.io/user/DeltaCatwoman414" target="_blank" rel="noopener">View profile <svg><use href="#i-ext"/></svg></a>
+      </article>
+    </div>
+  </div>
+</section>
+
 <!-- ================= CONTACT ================= -->
 <section class="section" id="contact">
   <div class="wrap">
     <div class="contact reveal">
-      <p class="eyebrow" style="justify-content:center">08 / contact</p>
-      <h2>Let's find the holes<br>before someone else does.</h2>
-      <p>I'm open to full-time penetration testing, VAPT and AI security roles. My inbox is always open.</p>
+      <p class="eyebrow" style="justify-content:center">09 / contact</p>
+      <h2>Let's break it<br>before attackers do.</h2>
+      <p>I'm looking for full-time roles in penetration testing, VAPT and AI security. I'm also happy to talk about security assessments, speaking invitations or research collaborations. Drop me a message and I'll get back to you.</p>
       <div class="cta">
-        <a class="btn primary" href="mailto:contactakshit5@gmail.com"><svg><use href="#i-mail"/></svg>Say hello</a>
+        <a class="btn primary" href="mailto:contactakshit5@gmail.com"><svg><use href="#i-mail"/></svg>Email me</a>
         <button class="btn" id="copy-email" data-email="contactakshit5@gmail.com"><svg><use href="#i-copy"/></svg><span>Copy email</span></button>
         <a class="btn" href="https://www.linkedin.com/in/akshit023/" target="_blank" rel="noopener"><svg><use href="#i-in"/></svg>LinkedIn</a>
       </div>
@@ -535,5 +575,6 @@
 <script src="assets/js/projects.js" defer></script>
 <script src="assets/js/certs.js" defer></script>
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/three-d.js" defer></script>
 </body>
 </html>

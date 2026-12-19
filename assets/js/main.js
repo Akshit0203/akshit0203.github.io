@@ -140,42 +140,64 @@
   const cv = $('#bg');
   if (cv && !reduced) {
     const ctx = cv.getContext('2d');
-    let W, H, pts = [], mouse = { x: -9999, y: -9999 };
+    let W, H, pts = [], stars = [], mouse = { x: -9999, y: -9999 }, t = 0;
     const dpr = Math.min(devicePixelRatio || 1, 2);
+    const P = [157, 107, 255], B = [77, 141, 255];
+    const mix = k => P.map((c, i) => Math.round(c + (B[i] - c) * k)).join(',');
     const resize = () => {
       W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
-      const n = Math.round(Math.min(90, (innerWidth * innerHeight) / 18000));
+      const area = innerWidth * innerHeight;
+      const n = Math.round(Math.min(80, area / 20000));
       pts = Array.from({ length: n }, () => ({
         x: Math.random() * W, y: Math.random() * H,
-        vx: (Math.random() - .5) * .25 * dpr, vy: (Math.random() - .5) * .25 * dpr
+        vx: (Math.random() - .5) * .22 * dpr, vy: (Math.random() - .5) * .22 * dpr
+      }));
+      stars = Array.from({ length: Math.round(Math.min(220, area / 6000)) }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        r: (Math.random() * .9 + .3) * dpr, z: Math.random() * .8 + .2,
+        ph: Math.random() * 6.28, sp: Math.random() * .02 + .006,
+        hue: Math.random()
       }));
     };
     resize(); addEventListener('resize', resize);
     addEventListener('pointermove', e => { mouse.x = e.clientX * dpr; mouse.y = e.clientY * dpr; });
-    const D = 140 * dpr;
+    const D = 150 * dpr;
     const frame = () => {
+      t++;
       ctx.clearRect(0, 0, W, H);
+      // twinkling star field with scroll parallax
+      const sy = scrollY * dpr;
+      for (const st of stars) {
+        const y = ((st.y - sy * st.z * .12) % H + H) % H;
+        const a = (.25 + .75 * Math.abs(Math.sin(t * st.sp + st.ph))) * st.z * .8;
+        ctx.fillStyle = st.hue > .7 ? `rgba(${mix(st.hue)},${a})` : `rgba(235,230,255,${a})`;
+        ctx.beginPath(); ctx.arc(st.x, y, st.r, 0, 6.283); ctx.fill();
+      }
+      // drifting constellation network
       for (const p of pts) {
         p.x += p.vx; p.y += p.vy;
         if (p.x < 0 || p.x > W) p.vx *= -1;
         if (p.y < 0 || p.y > H) p.vy *= -1;
       }
+      ctx.lineWidth = dpr;
       for (let a = 0; a < pts.length; a++) {
-        const p = pts[a];
+        const p = pts[a], col = mix(p.x / W);
         for (let b = a + 1; b < pts.length; b++) {
           const q = pts[b], d = Math.hypot(p.x - q.x, p.y - q.y);
           if (d < D) {
-            ctx.strokeStyle = `rgba(157,107,255,${(1 - d / D) * .16})`;
-            ctx.lineWidth = dpr; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+            ctx.strokeStyle = `rgba(${col},${(1 - d / D) * .2})`;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
           }
         }
         const md = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-        if (md < D * 1.4) {
-          ctx.strokeStyle = `rgba(77,141,255,${(1 - md / (D * 1.4)) * .35})`;
+        if (md < D * 1.5) {
+          ctx.strokeStyle = `rgba(120,160,255,${(1 - md / (D * 1.5)) * .45})`;
           ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
         }
-        ctx.fillStyle = 'rgba(217,198,255,.55)';
-        ctx.beginPath(); ctx.arc(p.x, p.y, 1.4 * dpr, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(${col},.12)`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 5 * dpr, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(232,224,255,.85)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.5 * dpr, 0, 6.283); ctx.fill();
       }
       requestAnimationFrame(frame);
     };
@@ -196,6 +218,7 @@
   const cmds = {
     help: () => [
       '<span class="k">available commands</span>',
+      '  <span class="hl">neofetch</span>    profile at a glance',
       '  <span class="hl">whoami</span>      who is this guy',
       '  <span class="hl">certs</span>       professional certifications',
       '  <span class="hl">projects</span>    things I\'ve built',
@@ -204,11 +227,31 @@
       '  <span class="hl">contact</span>     how to reach me',
       '  <span class="hl">awards</span>      honors & speaking',
       '  <span class="hl">volunteer</span>   giving back',
+      '  <span class="hl">profiles</span>    THM / HTB / OffSec stats',
       '  <span class="hl">nmap</span>        scan this portfolio',
       '  <span class="hl">clear</span>       clear the screen'
     ].join('\n'),
+    neofetch: () => {
+      const C = (window.CERTS || []).length, P = (window.PROJECTS || []).length;
+      const row = (k, v) => `<span class="k">${k.padEnd(9)}</span>${v}`;
+      return [
+        '<span class="hl">akshit</span>@<span class="hl">kali</span>',
+        '<span class="o">-----------</span>',
+        row('role', 'Penetration Tester · AI Security'),
+        row('edu', "B.Tech CSE · VIT Vellore '26 · 8/10"),
+        row('certs', `OSCP+ · PNPT · eCPPT · CEH <span class="o">+${Math.max(C - 4, 0)} more</span>`),
+        row('exp', '10 internships incl. Indian Army'),
+        row('wins', '<span class="y">★</span> National Winner · CloudSEK'),
+        row('', '<span class="y">★</span> 3rd of 15,000+ · Gurugram Police'),
+        row('ranks', 'TryHackMe Top 1% · HTB Lvl 35'),
+        row('projects', `${P} repos on GitHub`),
+        row('status', '<span class="g">●</span> open to full-time roles'),
+        '<span class="sw"><i></i><i></i><i></i><i></i><i></i><i></i></span>'
+      ].join('\n');
+    },
     whoami: () => 'Akshit — penetration tester. B.Tech CS @ VIT Vellore (2022-26), 8/10 CGPA.\nNetworks · Active Directory · web apps · AI security.',
-    awards: () => '<span class="k">[★]</span> Top 1% globally · TryHackMe (Platinum League)\n<span class="k">[★]</span> #1 Diamond League · TryHackMe\n<span class="k">[★]</span> 1 of 1,000 · EC-Council Hackers4Humanity\n<span class="k">[★]</span> National Winner · CloudSEK Student Challenge\n<span class="k">[🎤]</span> Keynote · UP Cyber Cell (800+ attendees)\n→ <span class="hl">cd awards</span>',
+    awards: () => '<span class="k">[★]</span> Top 1% globally · TryHackMe (Platinum League)\n<span class="k">[★]</span> #1 Diamond League · TryHackMe\n<span class="k">[★]</span> Sponsored C|PENT AI · EC-Council Hackers4Humanity\n<span class="k">[★]</span> National Winner · CloudSEK Student Challenge\n<span class="k">[🎤]</span> Keynote · UP Cyber Cell (800+ attendees)\n→ <span class="hl">cd awards</span>',
+    profiles: () => '<span class="k">THM</span>     Top 1% · 250+ rooms · 24K+ pts · 377-day streak\n<span class="k">OffSec</span>  PG #850 / 6,440+ (India) · 42 labs · 80 flags\n<span class="k">HTB</span>     Level 35 (Skilled) · 15K+ XP · 17 badges\n<span class="k">NeetCode</span> 71 solved · top 12.2% (Python, DSA)\n→ <span class="hl">cd profiles</span>',
     volunteer: () => '<span class="k">now</span>     Cyber Volunteer · NCCRP, Ministry of Home Affairs (GoI)\n<span class="k">now</span>     Global Cybersecurity Volunteer · ISACA\n<span class="k">2024</span>    E-Summit · E-Cell, IIT Bombay\n<span class="k">2023</span>    Squad Member · Mood Indigo, IIT Bombay\n→ <span class="hl">cd volunteering</span>',
     certs: () => '<span class="k">[+]</span> OSCP+  · OffSec\n<span class="k">[+]</span> PNPT   · TCM Security\n<span class="k">[+]</span> eCPPT  · INE Security\n<span class="o">... and 100+ more (' + ((window.CERTS || []).length) + ' listed) →</span> <span class="hl">cd certifications</span>',
     projects: () => (window.PROJECTS || []).slice(0, 8).map((p, i) => `<span class="k">${String(i + 1).padStart(2, '0')}</span> ${esc(p.repo)}`).join('\n') + `\n<span class="o">... ${(window.PROJECTS || []).length} total →</span> <span class="hl">cd projects</span>`,
@@ -217,14 +260,14 @@
     contact: () => 'email    <a href="mailto:contactakshit5@gmail.com">contactakshit5@gmail.com</a>\nlinkedin <a href="https://www.linkedin.com/in/akshit023/" target="_blank" rel="noopener">in/akshit023</a>\ngithub   <a href="https://github.com/Akshit0203" target="_blank" rel="noopener">Akshit0203</a>',
     nmap: () => 'Starting Nmap against portfolio.local\nPORT     STATE  SERVICE\n22/tcp   <span class="k">open</span>   curiosity\n80/tcp   <span class="k">open</span>   projects\n443/tcp  <span class="k">open</span>   hire-me\n3389/tcp <span class="e">closed</span> excuses\nNmap done: 1 host up — recommend: <span class="hl">contact</span>',
     sudo: () => '<span class="e">akshit is not in the sudoers file. This incident will be reported.</span>',
-    ls: () => 'about  skills  experience  projects  certifications  awards  volunteering  contact',
+    ls: () => 'about  skills  experience  projects  certifications  awards  volunteering  profiles  contact',
     pwd: () => '/home/akshit',
     date: () => new Date().toString(),
     echo: a => esc(a.join(' ')),
     clear: () => { $$('.ln', body).forEach(l => l.remove()); return null; },
     cd: a => {
       const t = (a[0] || '').replace(/^~?\/?/, '').replace(/\/$/, '');
-      const map = { about: 'about', skills: 'skills', experience: 'experience', projects: 'projects', certifications: 'certifications', certs: 'certifications', contact: 'contact', awards: 'awards', volunteering: 'volunteering', volunteer: 'volunteering', '': 'home', '~': 'home' };
+      const map = { about: 'about', skills: 'skills', experience: 'experience', projects: 'projects', certifications: 'certifications', certs: 'certifications', contact: 'contact', awards: 'awards', volunteering: 'volunteering', volunteer: 'volunteering', profiles: 'profiles', '': 'home', '~': 'home' };
       if (t in map) { go(map[t]); return null; }
       return `<span class="e">cd: ${esc(t)}: No such file or directory</span>`;
     },
@@ -265,7 +308,7 @@
   body.addEventListener('click', () => { if (!getSelection().toString()) input.focus({ preventScroll: true }); });
 
   // boot sequence
-  const boot = ['whoami', 'certs'];
+  const boot = ['neofetch'];
   const typeCmd = (cmd, done) => {
     if (reduced) { run(cmd); return done(); }
     let k = 0;
@@ -274,6 +317,6 @@
       if (k === cmd.length) { clearInterval(t); setTimeout(() => { run(cmd); input.value = ''; done(); }, 250); }
     }, 70);
   };
-  const next = i => { if (i < boot.length) setTimeout(() => typeCmd(boot[i], () => next(i + 1)), i ? 500 : 900); else print('type <span class="hl">help</span> to see what else is in here.'); };
+  const next = i => { if (i < boot.length) setTimeout(() => typeCmd(boot[i], () => next(i + 1)), i ? 500 : 900); else print('type <span class="hl">help</span> for commands · try <span class="hl">nmap</span>'); };
   next(0);
 })();

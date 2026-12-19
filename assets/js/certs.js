@@ -129,6 +129,46 @@ window.CERTS = [
   { n: 'MATLAB Onramp', i: 'MathWorks', d: 'Sep 2022', c: 'prog' }
 ];
 
+/* Highlighted certifications (the big cards above the list), in display order. */
+window.CERT_FEATURED = [
+  { s: 'OSCP+',     n: 'OffSec Certified Professional+',            i: 'OffSec',       d: 'Dec 2026', url: 'https://credentials.offsec.com/122cd1ee-f9f3-411f-bf6e-58fb8d64fcd1' },
+  { s: 'Security+', n: 'CompTIA Security+',                         i: 'CompTIA',      d: 'Oct 2025', url: 'https://www.credly.com/badges/d85918c8-1406-4ab2-b8ed-068ef418d6d8/public_url' },
+  { s: 'Network+',  n: 'CompTIA Network+',                          i: 'CompTIA',      d: 'Jun 2025', url: 'https://www.credly.com/badges/50d61230-fa7a-4acf-a818-8e2a839bf223/public_url' },
+  { s: 'CEH',       n: 'Certified Ethical Hacker — Theory + Practical', i: 'EC-Council', d: 'Nov 2024' },
+  { s: 'CHFI',      n: 'Computer Hacking Forensic Investigator',    i: 'EC-Council',   d: 'Jun 2025' },
+  { s: 'PNPT',      n: 'Practical Network Penetration Tester',      i: 'TCM Security', d: 'Nov 2026', url: 'https://certified.tcm-sec.com/494482db-316d-4752-a0a1-2a803d1b2e39#acc.JvBGpa2s' },
+  { s: 'PJPT',      n: 'Practical Junior Penetration Tester',       i: 'TCM Security', d: 'Nov 2026', url: 'https://certified.tcm-sec.com/eacd382d-bbd8-4d27-bbb6-a9e15260c184?key=087a6d996b1ced9f85ec96e7b168c21d3c27672e45eb76ca128d45e3e5252fe2#acc.0qQS4xTs' },
+  { s: 'eCPPT',     n: 'Certified Professional Penetration Tester', i: 'INE Security', d: 'Nov 2026', url: 'https://certs.ine.com/b680f15b-7f78-44bf-a835-98d2e45f819a#acc.9Wqa7Ayj' },
+  { s: 'eJPT',      n: 'Junior Penetration Tester',                 i: 'INE Security', d: 'Oct 2026', url: 'https://certs.ine.com/179f7f30-bc40-491d-8bcc-e607e4a8e513#acc.mp04C7XH' },
+  { s: 'ICCA',      n: 'INE Certified Cloud Associate',             i: 'INE Security', d: 'Oct 2025', url: 'https://certs.ine.com/7e3d1d03-00d0-46de-b536-99f2daee89f8' },
+  { s: 'SEC1',      n: 'Cyber Security 101',                        i: 'TryHackMe',    d: 'Feb 2026', url: 'https://www.credly.com/badges/57ad42b8-211d-41fe-a981-6f2f8b1f4093' },
+  { s: 'SAA',       n: 'Solutions Architect – Associate',           i: 'AWS',          d: 'Oct 2025', url: 'https://www.credly.com/badges/f673cefa-4974-4104-97aa-9ba8b375a230' },
+  { s: 'AIBS',      n: 'AI Business Strategist',                    i: 'AWS',          d: 'Oct 2026', url: 'https://www.credly.com/badges/16b045e3-61d5-4eea-9599-c5d8646f3453/public_url' },
+  { s: 'CCP',       n: 'Cloud Practitioner',                        i: 'AWS',          d: 'Jun 2025', url: 'https://www.credly.com/badges/88476b83-fc1e-49fb-b2b7-652a4fabf2e2/public_url' },
+  { s: 'CCNA',      n: 'Cisco Certified Network Associate',         i: 'Cisco',        d: 'Jun 2025', url: 'https://www.credly.com/badges/22251836-bd48-4ed7-92ca-dfeb80520f74/public_url' },
+  { s: 'SC-900',    n: 'Security, Compliance & Identity Fundamentals', i: 'Microsoft', d: 'Jun 2025', url: 'https://www.credly.com/badges/5cf50853-fba0-48e1-9a8f-de430399fde0/public_url' },
+  { s: 'AI-900',    n: 'Azure AI Fundamentals',                     i: 'Microsoft',    d: 'Jun 2025', url: 'https://www.credly.com/badges/4b029bf0-e0dd-473a-8d3c-95e822de2b19/public_url' },
+  { s: 'AZ-900',    n: 'Azure Fundamentals',                        i: 'Microsoft',    d: 'Jun 2026', url: 'https://learn.microsoft.com/api/credentials/share/en-us/89720216/B7608BA90A7B0A64?sharingId=834497DC613889F0' }
+];
+
+/* ---------- render highlighted ---------- */
+(() => {
+  const box = document.getElementById('cert-feature');
+  if (!box) return;
+  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  box.innerHTML = window.CERT_FEATURED.map(c => {
+    const tag = c.url ? 'a' : 'div';
+    const attrs = c.url ? ` href="${esc(c.url)}" target="_blank" rel="noopener" title="Verify credential"` : '';
+    return `<${tag} class="cf"${attrs}>
+      <div class="seal"><svg><use href="#i-shield"/></svg></div>
+      <div class="cf-iss">${esc(c.i)}</div>
+      <div class="name">${esc(c.s)}</div>
+      <div class="full">${esc(c.n)}</div>
+      <div class="by">${esc(c.d)}${c.url ? ' <span class="cf-v">verify ↗</span>' : ''}</div>
+    </${tag}>`;
+  }).join('');
+})();
+
 /* ---------- render ---------- */
 (() => {
   const grid = document.getElementById('cert-grid');
