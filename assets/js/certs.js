@@ -1,0 +1,194 @@
+/* =========================================================
+   CERTIFICATIONS — edit this list to add / remove certs.
+   cat:  off | def | cloud | net | ai | prog | other
+   key:  true = industry certification (shown first, highlighted)
+   url:  public verification link (optional)
+   ========================================================= */
+window.CERT_CATEGORIES = {
+  off:   { label: 'offensive',        color: '#9d6bff' },
+  def:   { label: 'defensive & forensics', color: '#4d8dff' },
+  cloud: { label: 'cloud',            color: '#38bdf8' },
+  net:   { label: 'networking',       color: '#c084fc' },
+  ai:    { label: 'ai',               color: '#818cf8' },
+  prog:  { label: 'programming & dev', color: '#7dd3fc' },
+  other: { label: 'other',            color: '#94a3b8' }
+};
+
+window.CERTS = [
+  { n: 'OffSec Certified Professional+ (OSCP+)', i: 'OffSec', d: 'Dec 2026', c: 'off', key: true, url: 'https://credentials.offsec.com/122cd1ee-f9f3-411f-bf6e-58fb8d64fcd1' },
+  { n: 'OffSec Certified Professional (OSCP)', i: 'OffSec', d: 'Dec 2026', c: 'off', key: true, url: 'https://credentials.offsec.com/de6f6577-78f4-40b3-9104-0b1094f00314' },
+  { n: 'Practical Network Penetration Tester (PNPT)', i: 'TCM Security', d: 'Nov 2026', c: 'off', key: true, url: 'https://certified.tcm-sec.com/494482db-316d-4752-a0a1-2a803d1b2e39#acc.JvBGpa2s' },
+  { n: 'Certified Professional Penetration Tester (eCPPT)', i: 'INE Security', d: 'Nov 2026', c: 'off', key: true, url: 'https://certs.ine.com/b680f15b-7f78-44bf-a835-98d2e45f819a#acc.9Wqa7Ayj' },
+  { n: 'Practical Junior Penetration Tester (PJPT)', i: 'TCM Security', d: 'Nov 2026', c: 'off', key: true, url: 'https://certified.tcm-sec.com/eacd382d-bbd8-4d27-bbb6-a9e15260c184?key=087a6d996b1ced9f85ec96e7b168c21d3c27672e45eb76ca128d45e3e5252fe2#acc.0qQS4xTs' },
+  { n: 'Junior Penetration Tester (eJPT)', i: 'INE Security', d: 'Oct 2026', c: 'off', key: true, url: 'https://certs.ine.com/179f7f30-bc40-491d-8bcc-e607e4a8e513#acc.mp04C7XH' },
+  { n: 'Practical Penetration Testing', i: 'Hacker Blueprint', d: 'Nov 2026', c: 'off', key: true, url: 'https://app.hackerblueprint.com/verify/HB-W5FP-5A95-XWD8' },
+  { n: 'Certified Blue Team Fundamentals (BTF)', i: 'CyberWarFare Labs', d: 'Nov 2026', c: 'def', key: true, url: 'https://labs.cyberwarfare.live/credential/achievement/6af87ac4ad503cfdbcc09380' },
+  { n: 'Certified Cyber Security Analyst (C3SA)', i: 'CyberWarFare Labs', d: 'Nov 2026', c: 'def', key: true, url: 'https://labs.cyberwarfare.live/credential/achievement/6af6a18cad503cfdbcbea48d' },
+  { n: 'Certified Network Security Fundamentals (CNSF)', i: 'Red Team Leaders', d: 'Nov 2026', c: 'net', key: true, url: 'https://courses.redteamleaders.com/exam-completion/d9c54aabf2d2615e' },
+  { n: 'AWS Certified AI Business Strategist', i: 'Amazon Web Services', d: 'Oct 2026', c: 'ai', key: true, url: 'https://www.credly.com/badges/16b045e3-61d5-4eea-9599-c5d8646f3453/public_url' },
+  { n: 'Microsoft Certified: Azure Fundamentals (AZ-900)', i: 'Microsoft', d: 'Jun 2026', c: 'cloud', key: true, url: 'https://learn.microsoft.com/api/credentials/share/en-us/89720216/B7608BA90A7B0A64?sharingId=834497DC613889F0' },
+  { n: 'Certified Network Security Practitioner (CNSP)', i: 'The SecOps Group', d: 'Feb 2026', c: 'net', key: true, url: 'https://candidate.speedexam.net/certificate.aspx?SSTATE=am4131EniU8ntjp4bO5mXZdsIV5V5n%2FIXJjzJ%2B57pLH9q7j3M6a%2ButANWms1hnO2ZjB9qwtG3pvQvx6VdpjF1tX1pw9tNcazLTtNIYXoYMI%3D' },
+  { n: 'GitHub Foundations', i: 'GitHub', d: 'Nov 2025', c: 'prog', key: true, url: 'https://learn.microsoft.com/api/credentials/share/en-us/89720216/89B65E6732DFD33D?sharingId=834497DC613889F0' },
+  { n: 'OCI Certified Architect Associate', i: 'Oracle', d: 'Oct 2025', c: 'cloud', key: true, url: 'https://catalog-education.oracle.com/pls/certview/sharebadge?id=587D12F39CF3C36E7C4F9D02B861D2937AE7DB4DD257AFCC0EBA13CED6BBA01D' },
+  { n: 'OCI Certified Generative AI Professional', i: 'Oracle', d: 'Oct 2025', c: 'ai', key: true, url: 'https://catalog-education.oracle.com/pls/certview/sharebadge?id=6C82967F62E6AC6F0CBAB37C5CCCFCF11D3FBCBEED7FFFBF9893512E5D589644' },
+  { n: 'OCI Certified Foundations Associate', i: 'Oracle', d: 'Oct 2025', c: 'cloud', key: true, url: 'https://catalog-education.oracle.com/ords/certview/sharebadge?id=16BEBC1F3FBA56B1C46842891B5F58162E4D75223467F2899F3A1372443111F9' },
+  { n: 'OCI 2025 Certified AI Foundations Associate', i: 'Oracle', d: 'Oct 2025', c: 'ai', key: true, url: 'https://catalog-education.oracle.com/pls/certview/sharebadge?id=6EA785CA385230E080F34B6E21C2D51FCF26E3272F9E9DB64954DA1EA396ACF8' },
+  { n: 'INE Certified Cloud Associate (ICCA)', i: 'INE Security', d: 'Oct 2025', c: 'cloud', key: true, url: 'https://certs.ine.com/7e3d1d03-00d0-46de-b536-99f2daee89f8' },
+  { n: 'CompTIA Security+', i: 'CompTIA', d: 'Oct 2025', c: 'def', key: true, url: 'https://www.credly.com/badges/d85918c8-1406-4ab2-b8ed-068ef418d6d8/public_url' },
+  { n: 'AWS Certified Solutions Architect – Associate', i: 'Amazon Web Services', d: 'Oct 2025', c: 'cloud', key: true, url: 'https://www.credly.com/badges/f673cefa-4974-4104-97aa-9ba8b375a230' },
+  { n: 'Computer Hacking Forensic Investigator (CHFI)', i: 'EC-Council', d: 'Jun 2025', c: 'def', key: true },
+  { n: 'AWS Certified Cloud Practitioner', i: 'Amazon Web Services', d: 'Jun 2025', c: 'cloud', key: true, url: 'https://www.credly.com/badges/88476b83-fc1e-49fb-b2b7-652a4fabf2e2/public_url' },
+  { n: 'Cisco Certified Network Associate (CCNA)', i: 'Cisco', d: 'Jun 2025', c: 'net', key: true, url: 'https://www.credly.com/badges/22251836-bd48-4ed7-92ca-dfeb80520f74/public_url' },
+  { n: 'CompTIA Network+', i: 'CompTIA', d: 'Jun 2025', c: 'net', key: true, url: 'https://www.credly.com/badges/50d61230-fa7a-4acf-a818-8e2a839bf223/public_url' },
+  { n: 'Microsoft Certified: Azure AI Fundamentals (AI-900)', i: 'Microsoft', d: 'Jun 2025', c: 'ai', key: true, url: 'https://www.credly.com/badges/4b029bf0-e0dd-473a-8d3c-95e822de2b19/public_url' },
+  { n: 'Microsoft Certified: Security, Compliance & Identity Fundamentals (SC-900)', i: 'Microsoft', d: 'Jun 2025', c: 'cloud', key: true, url: 'https://www.credly.com/badges/5cf50853-fba0-48e1-9a8f-de430399fde0/public_url' },
+  { n: 'Certified Ethical Hacker (CEH) — Master', i: 'EC-Council', d: 'Nov 2024', c: 'off', key: true },
+  { n: 'Certified Ethical Hacker (CEH) — Practical', i: 'EC-Council', d: 'Nov 2024', c: 'off', key: true },
+  { n: 'Certified Ethical Hacker (CEH)', i: 'EC-Council', d: 'Nov 2024', c: 'off', key: true },
+  { n: 'Certified AppSec Practitioner (CAP)', i: 'The SecOps Group', d: 'Jul 2024', c: 'off', key: true, url: 'https://candidate.speedexam.net/certificate.aspx?SSTATE=am4131EniU8ntjp4bO5mXZUqVJtGhwdq4prcS8fzrsPveVRysPfypEKptDRJP%2F00cRk%2FNse2Q0sXnHPaDfEdThxn3MRNfMan%2BioWqXDdBY0%3D' },
+
+  { n: 'External Pentest Playbook', i: 'TCM Security', d: 'Nov 2026', c: 'off' },
+  { n: 'Linux Privilege Escalation', i: 'TCM Security', d: 'Nov 2026', c: 'off' },
+  { n: 'Windows Privilege Escalation', i: 'TCM Security', d: 'Nov 2026', c: 'off' },
+  { n: 'Practical Ethical Hacking', i: 'TCM Security', d: 'Nov 2026', c: 'off' },
+  { n: '[PEN1] Complete Offensive Pentesting', i: 'Bitten Tech', d: 'Nov 2026', c: 'off' },
+  { n: '[PAD1] Active Directory for Pentesters — Red Teaming on Windows Domains', i: 'Bitten Tech', d: 'Nov 2026', c: 'off' },
+  { n: '[WINPE1] Windows Privilege Escalation for Offensive Pentesting', i: 'Bitten Tech', d: 'Nov 2026', c: 'off' },
+  { n: 'Foundations of Ethical Hacking', i: 'Hack Smarter Labs', d: 'Nov 2026', c: 'off', url: 'https://www.hacksmarter.org/completion/700ecfa4db27345b' },
+  { n: 'What Is Hack Smarter?', i: 'Hack Smarter Labs', d: 'Nov 2026', c: 'other', url: 'https://www.hacksmarter.org/completion/555da37a4b79a045' },
+  { n: 'CompTIA Pentest+ Learning Path', i: 'TryHackMe', d: 'Oct 2026', c: 'off', url: 'https://tryhackme.com/certificate/THM-32LGVYNWGZ' },
+  { n: '[LINPE1] Linux Privilege Escalation for Offensive Pentesting', i: 'Bitten Tech', d: 'Oct 2026', c: 'off' },
+  { n: '[BASH1] Shell Scripting for Automation', i: 'Bitten Tech', d: 'Oct 2026', c: 'prog' },
+  { n: 'AWS Skill Builder Exam Prep — AI Business Strategist', i: 'Amazon Web Services', d: 'Oct 2026', c: 'ai' },
+  { n: 'AWS Certified AI Business Strategist (course)', i: 'Udemy', d: 'Oct 2026', c: 'ai', url: 'https://www.udemy.com/certificate/UC-45f5dd24-f2d6-4093-9156-a51cf6df7f43/' },
+  { n: 'Practical Security Fundamentals', i: 'TCM Security', d: 'Sep 2026', c: 'def' },
+  { n: 'Linux 100', i: 'TCM Security', d: 'Sep 2026', c: 'prog' },
+  { n: 'Summer SkillUp — AI-ML Workshop', i: 'GeeksforGeeks', d: 'Jun 2026', c: 'ai' },
+  { n: 'Drone Forensics', i: 'Qubits Tensors', d: 'Jun 2026', c: 'def' },
+  { n: 'AI Skills Fest 2026', i: 'Microsoft', d: 'Jun 2026', c: 'ai', url: 'https://www.credly.com/badges/3ab0df22-feb5-4391-9ea6-76dbc22b4c00/public_url' },
+  { n: 'Solve for Tomorrow', i: 'Samsung', d: 'Jun 2026', c: 'other' },
+  { n: 'Vulnerability Management Foundations', i: 'Qualys', d: 'May 2026', c: 'def' },
+  { n: 'Claude 101', i: 'Anthropic', d: 'Mar 2026', c: 'ai', url: 'https://verify.skilljar.com/c/5qxgya6x2zta' },
+  { n: 'DevOps, Cloud Computing & Cyber Security Masterclass', i: 'Scaler', d: 'Mar 2026', c: 'cloud' },
+  { n: 'CloudSEK External Threat Monitoring Solutions', i: 'CloudSEK', d: 'Mar 2026', c: 'def' },
+  { n: 'Student SOC Program Foundations', i: 'Microsoft', d: 'Feb 2026', c: 'def' },
+  { n: 'Cyber Security 101 (SEC1)', i: 'TryHackMe', d: 'Feb 2026', c: 'def', url: 'https://www.credly.com/badges/57ad42b8-211d-41fe-a981-6f2f8b1f4093' },
+  { n: 'Web Fundamentals', i: 'TryHackMe', d: 'Feb 2026', c: 'off' },
+  { n: 'Advent of Cyber 2025', i: 'TryHackMe', d: 'Jan 2026', c: 'off' },
+  { n: 'Learn To LinkedIn', i: 'WebVeda', d: 'Dec 2025', c: 'other' },
+  { n: 'McKinsey Forward Program', i: 'McKinsey & Company', d: 'Dec 2025', c: 'other', url: 'https://www.credly.com/badges/63ad478c-edf5-4dbc-8fe4-25fa05b73d00/public_url' },
+  { n: 'Programming 100: Fundamentals', i: 'TCM Security', d: 'Dec 2025', c: 'prog' },
+  { n: 'Programming in Java', i: 'Vityarthi', d: 'Nov 2025', c: 'prog' },
+  { n: 'Jr Penetration Tester', i: 'TryHackMe', d: 'Nov 2025', c: 'off', url: 'https://tryhackme.com/certificate/THM-AAG8GD8CIR' },
+  { n: 'Cloud Foundations & Management (ICCA)', i: 'INE Security', d: 'Oct 2025', c: 'cloud' },
+  { n: 'Fundamentals of Cloud Identity, Security & Compliance', i: 'INE Security', d: 'Oct 2025', c: 'cloud' },
+  { n: 'Cloud Management Concepts', i: 'INE Security', d: 'Oct 2025', c: 'cloud' },
+  { n: 'Cloud Foundations', i: 'INE Security', d: 'Oct 2025', c: 'cloud' },
+  { n: 'CompTIA Security+ (course)', i: 'Udemy', d: 'Oct 2025', c: 'def', url: 'https://ude.my/UC-9d81921c-a5ab-4ca0-959d-4ab00d9763a2' },
+  { n: 'UST GenCyS 2025', i: 'UST', d: 'Aug 2025', c: 'other' },
+  { n: 'Assessment Methodologies: Footprinting & Scanning', i: 'INE Security', d: 'Aug 2025', c: 'off' },
+  { n: '[EHCS] TechHacker Ethical Hacking and Cyber Security', i: 'Bitten Tech', d: 'Jul 2025', c: 'off' },
+  { n: 'Assessment Methodologies: Information Gathering CTF 1', i: 'INE Security', d: 'Jul 2025', c: 'off' },
+  { n: 'Assessment Methodologies: Footprinting and Scanning CTF 1', i: 'INE Security', d: 'Jul 2025', c: 'off' },
+  { n: 'Assessment Methodologies: Information Gathering', i: 'INE Security', d: 'Jul 2025', c: 'off' },
+  { n: 'TheTechUnique Cyber Security Professional', i: 'TheTechUnique Academy', d: 'Jul 2025', c: 'off' },
+  { n: 'Cyber Security 101', i: 'TryHackMe', d: 'Jul 2025', c: 'def', url: 'https://tryhackme.com/certificate/THM-UM0VTQWBPA' },
+  { n: 'Cyber Forensics and Investigation', i: 'Craw Security', d: 'Jul 2025', c: 'def' },
+  { n: 'CompTIA Network+ (course)', i: 'Udemy', d: 'Jun 2025', c: 'net' },
+  { n: 'End Point Security', i: 'Craw Security', d: 'Jun 2025', c: 'def' },
+  { n: 'AWS Certified Cloud Practitioner (course)', i: 'Udemy', d: 'Jun 2025', c: 'cloud' },
+  { n: 'OSINTCon 2025', i: 'OSINTCon', d: 'Jun 2025', c: 'def', url: 'https://credsverse.com/credentials/68c77902-66b9-45bb-b525-61bc04ddcc27' },
+  { n: 'Python Foundation', i: 'Infosys Springboard', d: 'May 2025', c: 'prog' },
+  { n: 'Marketing Analytics', i: 'NPTEL', d: 'May 2025', c: 'other' },
+  { n: 'Java Foundations Associate', i: 'Oracle', d: 'Apr 2025', c: 'prog' },
+  { n: 'Raspberry Pi Essential Training', i: 'LinkedIn Learning', d: 'Apr 2025', c: 'prog', url: 'https://www.linkedin.com/learning/certificates/2ead3f6653be8667e67704dc06a7e16940e20fc929ea376211f564f0fbe10668/' },
+  { n: 'Cyber Security Analyst', i: 'IBM', d: 'Apr 2025', c: 'def', url: 'https://courses.ibmcep.cognitiveclass.ai/certificates/a176ec2fed074d5b99afb0308eac99ab' },
+  { n: 'Convolutional Neural Networks', i: 'Great Learning', d: 'Apr 2025', c: 'ai', url: 'https://www.mygreatlearning.com/certificate/DPWJTSAI' },
+  { n: 'Python Essentials', i: 'Vityarthi', d: 'Mar 2025', c: 'prog' },
+  { n: 'Pre Security', i: 'TryHackMe', d: 'Mar 2025', c: 'def', url: 'https://tryhackme-certificates.s3-eu-west-1.amazonaws.com/THM-NAHGWROIRM.pdf' },
+  { n: 'Cisco Certified Network Associate (course)', i: 'Craw Security', d: 'Mar 2025', c: 'net' },
+  { n: 'Fundamentals of AI and ML', i: 'Vityarthi', d: 'Feb 2025', c: 'ai' },
+  { n: 'AWS Associate', i: 'Craw Security', d: 'Feb 2025', c: 'cloud' },
+  { n: 'IoT Pentesting', i: 'Craw Security', d: 'Jan 2025', c: 'off' },
+  { n: 'ISC2 Candidate', i: 'ISC2', d: 'Nov 2024', c: 'def', url: 'https://www.credly.com/badges/bd99d6c7-28a0-42f4-80b9-1a5bdda5bdc3/linked_in_profile' },
+  { n: 'AWS Certified Cloud Practitioner (course)', i: 'GeeksforGeeks', d: 'Oct 2024', c: 'cloud', url: 'https://www.geeksforgeeks.org/certificate/2eaad18dda5af7eb89f3de8f13fa784c' },
+  { n: 'Ethical Hacking', i: 'Craw Security', d: 'Sep 2024', c: 'off' },
+  { n: 'Super Trader VIP — Equity & Derivatives Trading', i: 'StockWiz Technologies', d: 'Sep 2024', c: 'other' },
+  { n: 'IMSI Catcher — Mobile Tower Hacking', i: 'Cyber Octopus', d: 'Aug 2024', c: 'off' },
+  { n: 'SS7 Attack Vulnerabilities', i: 'Cyber Octopus', d: 'Aug 2024', c: 'off' },
+  { n: 'Ethical Hacking', i: 'Cyber Octopus', d: 'Aug 2024', c: 'off' },
+  { n: 'Azure Fundamentals Cloud Skill Challenge', i: 'Microsoft Imagine Cup', d: 'Jun 2024', c: 'cloud' },
+  { n: 'Introduction to Critical Infrastructure Protection', i: 'OPSWAT Academy', d: 'May 2024', c: 'def', url: 'https://learn.opswatacademy.com/certificate/J918Rvw7Bw' },
+  { n: 'Cloud Computing', i: 'NPTEL', d: 'May 2024', c: 'cloud' },
+  { n: 'Arcade Carnival', i: 'Google Cloud', d: 'Feb 2024', c: 'cloud', url: 'https://www.cloudskillsboost.google/public_profiles/b236a612-2bdb-4cec-9530-3a1cc34955a1/badges/8072001' },
+  { n: 'Web Server Pentesting', i: 'Shield Net Security', d: 'Feb 2024', c: 'off' },
+  { n: 'Analyzing and Visualizing Data with Microsoft Power BI', i: 'Skill Nation', d: 'Jan 2024', c: 'other' },
+  { n: 'The Bits and Bytes of Computer Networking', i: 'Google · Coursera', d: 'Dec 2023', c: 'net', url: 'https://coursera.org/share/bd5a92173c6f0b85530dfa9d132b83d3' },
+  { n: 'Cyber Hygiene Practitioner', i: 'MeitY (Govt. of India)', d: 'Nov 2023', c: 'def' },
+  { n: 'Kali Linux', i: 'Shield Net Security', d: 'Nov 2023', c: 'off' },
+  { n: 'MATLAB Onramp', i: 'MathWorks', d: 'Sep 2022', c: 'prog' }
+];
+
+/* ---------- render ---------- */
+(() => {
+  const grid = document.getElementById('cert-grid');
+  const filters = document.getElementById('cert-filters');
+  const search = document.getElementById('cert-search');
+  const more = document.getElementById('cert-more');
+  const count = document.getElementById('cert-count');
+  if (!grid) return;
+  const CATS = window.CERT_CATEGORIES, list = window.CERTS;
+  const INITIAL = 18;
+  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const M = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 };
+  const when = d => { const [m, y] = d.split(' '); return +y * 100 + (M[m] || 0); };
+  const ABBR = { 'OffSec': 'OS', 'TCM Security': 'TCM', 'INE Security': 'INE', 'Amazon Web Services': 'AWS', 'Microsoft': 'MS', 'Microsoft Imagine Cup': 'MS',
+    'Oracle': 'OCI', 'TryHackMe': 'THM', 'EC-Council': 'EC', 'CompTIA': 'CT', 'Cisco': 'CS', 'Bitten Tech': 'BT', 'Craw Security': 'CRW', 'Udemy': 'UD',
+    'GitHub': 'GH', 'Google Cloud': 'G', 'Google · Coursera': 'G', 'The SecOps Group': 'SO', 'CyberWarFare Labs': 'CWL', 'Hack Smarter Labs': 'HS',
+    'LinkedIn Learning': 'in', 'GeeksforGeeks': 'GfG', 'Anthropic': 'A', 'ISC2': 'ISC', 'IBM': 'IBM', 'Cyber Octopus': 'CO', 'Red Team Leaders': 'RTL',
+    'Hacker Blueprint': 'HB', 'MeitY (Govt. of India)': 'GoI', 'NPTEL': 'NP', 'MathWorks': 'MW' };
+  const abbr = i => ABBR[i] || i.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
+
+  const sorted = list.map((c, idx) => ({ ...c, idx })).sort((a, b) => (b.key ? 1 : 0) - (a.key ? 1 : 0) || when(b.d) - when(a.d) || a.idx - b.idx);
+  grid.innerHTML = sorted.map(c => {
+    const col = (CATS[c.c] || CATS.other).color;
+    const tag = c.url ? 'a' : 'div';
+    const attrs = c.url ? ` href="${esc(c.url)}" target="_blank" rel="noopener" title="Verify credential"` : '';
+    return `<${tag} class="cert${c.key ? ' key' : ''}" data-c="${c.c}" data-q="${esc((c.n + ' ' + c.i).toLowerCase())}" style="--c:${col}"${attrs}>
+      <span class="dot">${esc(abbr(c.i))}</span>
+      <div class="cert-txt"><div class="name">${esc(c.n)}</div><div class="by">${esc(c.i)} · ${esc(c.d)}${c.url ? ' <span class="verify">· verify ↗</span>' : ''}</div></div>
+    </${tag}>`;
+  }).join('');
+
+  const cards = [...grid.children];
+  const counts = list.reduce((a, c) => (a[c.c] = (a[c.c] || 0) + 1, a), {});
+  filters.innerHTML = `<button class="filter on" data-cf="all">all <span>${list.length}</span></button>` +
+    Object.keys(CATS).filter(k => counts[k]).map(k => `<button class="filter" data-cf="${k}">${esc(CATS[k].label)} <span>${counts[k]}</span></button>`).join('');
+
+  let cat = 'all', q = '', expanded = false;
+  const apply = () => {
+    const narrowed = cat !== 'all' || q;
+    let shown = 0, matches = 0;
+    cards.forEach(el => {
+      const ok = (cat === 'all' || el.dataset.c === cat) && (!q || el.dataset.q.includes(q));
+      if (ok) matches++;
+      const vis = ok && (expanded || narrowed || shown < INITIAL);
+      if (vis) shown++;
+      el.classList.toggle('hide', !vis);
+    });
+    more.hidden = narrowed || matches <= INITIAL;
+    more.querySelector('span').textContent = expanded ? 'Show fewer' : `Show all ${matches} certifications`;
+    count.textContent = q || cat !== 'all' ? `${matches} match${matches === 1 ? '' : 'es'}` : `${list.length} total · ${list.filter(c => c.url).length} verifiable`;
+  };
+  filters.addEventListener('click', e => {
+    const b = e.target.closest('[data-cf]'); if (!b) return;
+    filters.querySelectorAll('.filter').forEach(x => x.classList.toggle('on', x === b));
+    cat = b.dataset.cf; apply();
+  });
+  search.addEventListener('input', () => { q = search.value.trim().toLowerCase(); apply(); });
+  more.addEventListener('click', () => {
+    expanded = !expanded; apply();
+    if (!expanded) grid.scrollIntoView({ block: 'start' });
+  });
+  apply();
+})();
