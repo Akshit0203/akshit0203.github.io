@@ -1,5 +1,5 @@
 /* =========================================================
-   Akshit — Portfolio
+   Akshit - Portfolio
    ========================================================= */
 @font-face{font-family:"Grotesk";font-weight:400 700;font-display:swap;src:url(../fonts/grotesk.woff2) format("woff2")}
 @font-face{font-family:"Mono";font-weight:400 600;font-display:swap;src:url(../fonts/mono.woff2) format("woff2")}
@@ -38,6 +38,8 @@ img,svg{display:block;max-width:100%}
 a{color:var(--accent-ink);text-decoration:none}
 a:hover{color:#fff}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.skip-link{position:fixed;top:-120px;left:1rem;z-index:300;background:var(--accent);color:#04070e;font-family:var(--mono);font-size:.85rem;font-weight:600;padding:.6rem 1rem;border-radius:0 0 10px 10px;text-decoration:none;transition:top .18s}
+.skip-link:focus{top:0}
 .mono{font-family:var(--mono)}
 .wrap{max-width:var(--maxw);margin:0 auto;padding:0 clamp(1.25rem,4vw,3rem)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -425,7 +427,7 @@ a.cert:hover .verify{color:var(--accent-ink)}
 @media (max-width:420px){.cert-feature .cf .name{font-size:1.25rem}}
 
 /* =========================================================
-   LUXE LAYER — deep obsidian, royal violet & sapphire
+   LUXE LAYER - deep obsidian, royal violet & sapphire
    (remove this block to return to the previous look)
    ========================================================= */
 :root{
@@ -562,7 +564,7 @@ html{scrollbar-color:#2d4c7a #04070a;scrollbar-width:thin}
 .talk-top{padding-right:0}
 
 /* =========================================================
-   BACKGROUND v2 — drifting light orbs + fading cyber grid
+   BACKGROUND v2 - drifting light orbs + fading cyber grid
    ========================================================= */
 .bg-orbs{position:fixed;inset:0;z-index:-3;pointer-events:none;overflow:hidden}
 .bg-orbs i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.5;will-change:transform}
@@ -589,7 +591,7 @@ html{scrollbar-color:#2d4c7a #04070a;scrollbar-width:thin}
 @media (prefers-reduced-motion:reduce){.bg-orbs i,.bg-grid{animation:none}}
 
 /* =========================================================
-   3D LAYER — perspective floor, card tilt, 3D reveals
+   3D LAYER - perspective floor, card tilt, 3D reveals
    ========================================================= */
 .hero{overflow:hidden;perspective:1200px}
 .hero .wrap{position:relative;z-index:2}
@@ -657,11 +659,11 @@ html{scrollbar-color:#2d4c7a #04070a;scrollbar-width:thin}
 .hero .role.ticker{max-width:100%}
 
 /* =========================================================
-   NOIR LAYER — deeper black, restrained light, soft spotlight
+   NOIR LAYER - deeper black, restrained light, soft spotlight
    ========================================================= */
 :root{--bg:#000}
 body{background:radial-gradient(90% 55% at 50% -12%,#070e18 0%,#020407 38%,#000 70%) fixed;background-color:#000}
-/* orbs: dimmer, wider, slower — light in the distance, not colour everywhere */
+/* orbs: dimmer, wider, slower - light in the distance, not colour everywhere */
 .bg-orbs i{filter:blur(110px);opacity:.2}
 .bg-orbs i:nth-child(1){opacity:.24}
 .bg-orbs i:nth-child(2){opacity:.18}
@@ -689,7 +691,7 @@ body{background:radial-gradient(90% 55% at 50% -12%,#070e18 0%,#020407 38%,#000 
 @media (prefers-reduced-motion:reduce){.bg-orbs::after{animation:none}}
 
 /* =========================================================
-   SAPPHIRE BACKGROUND — no violet/pink, deep luxurious blue
+   SAPPHIRE BACKGROUND - no violet/pink, deep luxurious blue
    ========================================================= */
 body{background:radial-gradient(90% 55% at 50% -12%,#06102a 0%,#02050f 38%,#000 70%) fixed;background-color:#000}
 .bg-orbs i:nth-child(1){background:radial-gradient(circle,#1d4fd8 0%,rgba(29,79,216,0) 68%)}
@@ -724,7 +726,9 @@ body{background:radial-gradient(90% 55% at 50% -12%,#06102a 0%,#02050f 38%,#000 
 .wu-chain{font-family:var(--mono);font-size:.76rem;line-height:1.75;color:var(--muted)}
 .wu-chain b{color:var(--accent);font-weight:400}
 .wu-card .tags{display:flex;flex-wrap:wrap;gap:.35rem}
-.wu-read{margin-top:auto;display:inline-flex;align-items:center;gap:.45rem;font-family:var(--mono);font-size:.78rem;color:var(--accent-ink)}
+.wu-foot-row{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.wu-rt{font-family:var(--mono);font-size:.74rem;color:var(--faint)}
+.wu-read{display:inline-flex;align-items:center;gap:.45rem;font-family:var(--mono);font-size:.78rem;color:var(--accent-ink)}
 .wu-read svg{width:14px;height:14px;transition:transform .2s}
 .wu-card:hover .wu-read svg{transform:translateX(4px)}
 @media (max-width:1000px){.wu-cards{grid-template-columns:repeat(2,1fr)}}

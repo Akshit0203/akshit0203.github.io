@@ -1,5 +1,5 @@
 /* =========================================================
-   CERTIFICATIONS — edit this list to add / remove certs.
+   CERTIFICATIONS - edit this list to add / remove certs.
    cat:  off | def | cloud | net | ai | prog | other
    key:  true = industry certification (shown first, highlighted)
    url:  public verification link (optional)
@@ -42,8 +42,8 @@ window.CERTS = [
   { n: 'CompTIA Network+', i: 'CompTIA', d: 'Jun 2025', c: 'net', key: true, url: 'https://www.credly.com/badges/50d61230-fa7a-4acf-a818-8e2a839bf223/public_url' },
   { n: 'Microsoft Certified: Azure AI Fundamentals (AI-900)', i: 'Microsoft', d: 'Jun 2025', c: 'ai', key: true, url: 'https://www.credly.com/badges/4b029bf0-e0dd-473a-8d3c-95e822de2b19/public_url' },
   { n: 'Microsoft Certified: Security, Compliance & Identity Fundamentals (SC-900)', i: 'Microsoft', d: 'Jun 2025', c: 'cloud', key: true, url: 'https://www.credly.com/badges/5cf50853-fba0-48e1-9a8f-de430399fde0/public_url' },
-  { n: 'Certified Ethical Hacker (CEH) — Master', i: 'EC-Council', d: 'Nov 2024', c: 'off', key: true },
-  { n: 'Certified Ethical Hacker (CEH) — Practical', i: 'EC-Council', d: 'Nov 2024', c: 'off', key: true },
+  { n: 'Certified Ethical Hacker (CEH): Master', i: 'EC-Council', d: 'Nov 2024', c: 'off', key: true },
+  { n: 'Certified Ethical Hacker (CEH): Practical', i: 'EC-Council', d: 'Nov 2024', c: 'off', key: true },
   { n: 'Certified Ethical Hacker (CEH)', i: 'EC-Council', d: 'Nov 2024', c: 'off', key: true },
   { n: 'Certified AppSec Practitioner (CAP)', i: 'The SecOps Group', d: 'Jul 2024', c: 'off', key: true, url: 'https://candidate.speedexam.net/certificate.aspx?SSTATE=am4131EniU8ntjp4bO5mXZUqVJtGhwdq4prcS8fzrsPveVRysPfypEKptDRJP%2F00cRk%2FNse2Q0sXnHPaDfEdThxn3MRNfMan%2BioWqXDdBY0%3D' },
 
@@ -52,18 +52,18 @@ window.CERTS = [
   { n: 'Windows Privilege Escalation', i: 'TCM Security', d: 'Nov 2026', c: 'off' },
   { n: 'Practical Ethical Hacking', i: 'TCM Security', d: 'Nov 2026', c: 'off' },
   { n: '[PEN1] Complete Offensive Pentesting', i: 'Bitten Tech', d: 'Nov 2026', c: 'off' },
-  { n: '[PAD1] Active Directory for Pentesters — Red Teaming on Windows Domains', i: 'Bitten Tech', d: 'Nov 2026', c: 'off' },
+  { n: '[PAD1] Active Directory for Pentesters: Red Teaming on Windows Domains', i: 'Bitten Tech', d: 'Nov 2026', c: 'off' },
   { n: '[WINPE1] Windows Privilege Escalation for Offensive Pentesting', i: 'Bitten Tech', d: 'Nov 2026', c: 'off' },
   { n: 'Foundations of Ethical Hacking', i: 'Hack Smarter Labs', d: 'Nov 2026', c: 'off', url: 'https://www.hacksmarter.org/completion/700ecfa4db27345b' },
   { n: 'What Is Hack Smarter?', i: 'Hack Smarter Labs', d: 'Nov 2026', c: 'other', url: 'https://www.hacksmarter.org/completion/555da37a4b79a045' },
   { n: 'CompTIA Pentest+ Learning Path', i: 'TryHackMe', d: 'Oct 2026', c: 'off', url: 'https://tryhackme.com/certificate/THM-32LGVYNWGZ' },
   { n: '[LINPE1] Linux Privilege Escalation for Offensive Pentesting', i: 'Bitten Tech', d: 'Oct 2026', c: 'off' },
   { n: '[BASH1] Shell Scripting for Automation', i: 'Bitten Tech', d: 'Oct 2026', c: 'prog' },
-  { n: 'AWS Skill Builder Exam Prep — AI Business Strategist', i: 'Amazon Web Services', d: 'Oct 2026', c: 'ai' },
+  { n: 'AWS Skill Builder Exam Prep: AI Business Strategist', i: 'Amazon Web Services', d: 'Oct 2026', c: 'ai' },
   { n: 'AWS Certified AI Business Strategist (course)', i: 'Udemy', d: 'Oct 2026', c: 'ai', url: 'https://www.udemy.com/certificate/UC-45f5dd24-f2d6-4093-9156-a51cf6df7f43/' },
   { n: 'Practical Security Fundamentals', i: 'TCM Security', d: 'Sep 2026', c: 'def' },
   { n: 'Linux 100', i: 'TCM Security', d: 'Sep 2026', c: 'prog' },
-  { n: 'Summer SkillUp — AI-ML Workshop', i: 'GeeksforGeeks', d: 'Jun 2026', c: 'ai' },
+  { n: 'Summer SkillUp: AI-ML Workshop', i: 'GeeksforGeeks', d: 'Jun 2026', c: 'ai' },
   { n: 'Drone Forensics', i: 'Qubits Tensors', d: 'Jun 2026', c: 'def' },
   { n: 'AI Skills Fest 2026', i: 'Microsoft', d: 'Jun 2026', c: 'ai', url: 'https://www.credly.com/badges/3ab0df22-feb5-4391-9ea6-76dbc22b4c00/public_url' },
   { n: 'Solve for Tomorrow', i: 'Samsung', d: 'Jun 2026', c: 'other' },
@@ -113,8 +113,8 @@ window.CERTS = [
   { n: 'ISC2 Candidate', i: 'ISC2', d: 'Nov 2024', c: 'def', url: 'https://www.credly.com/badges/bd99d6c7-28a0-42f4-80b9-1a5bdda5bdc3/linked_in_profile' },
   { n: 'AWS Certified Cloud Practitioner (course)', i: 'GeeksforGeeks', d: 'Oct 2024', c: 'cloud', url: 'https://www.geeksforgeeks.org/certificate/2eaad18dda5af7eb89f3de8f13fa784c' },
   { n: 'Ethical Hacking', i: 'Craw Security', d: 'Sep 2024', c: 'off' },
-  { n: 'Super Trader VIP — Equity & Derivatives Trading', i: 'StockWiz Technologies', d: 'Sep 2024', c: 'other' },
-  { n: 'IMSI Catcher — Mobile Tower Hacking', i: 'Cyber Octopus', d: 'Aug 2024', c: 'off' },
+  { n: 'Super Trader VIP: Equity & Derivatives Trading', i: 'StockWiz Technologies', d: 'Sep 2024', c: 'other' },
+  { n: 'IMSI Catcher: Mobile Tower Hacking', i: 'Cyber Octopus', d: 'Aug 2024', c: 'off' },
   { n: 'SS7 Attack Vulnerabilities', i: 'Cyber Octopus', d: 'Aug 2024', c: 'off' },
   { n: 'Ethical Hacking', i: 'Cyber Octopus', d: 'Aug 2024', c: 'off' },
   { n: 'Azure Fundamentals Cloud Skill Challenge', i: 'Microsoft Imagine Cup', d: 'Jun 2024', c: 'cloud' },
@@ -134,7 +134,7 @@ window.CERT_FEATURED = [
   { s: 'OSCP+',     n: 'OffSec Certified Professional+',            i: 'OffSec',       d: 'Dec 2026', url: 'https://credentials.offsec.com/122cd1ee-f9f3-411f-bf6e-58fb8d64fcd1' },
   { s: 'Security+', n: 'CompTIA Security+',                         i: 'CompTIA',      d: 'Oct 2025', url: 'https://www.credly.com/badges/d85918c8-1406-4ab2-b8ed-068ef418d6d8/public_url' },
   { s: 'Network+',  n: 'CompTIA Network+',                          i: 'CompTIA',      d: 'Jun 2025', url: 'https://www.credly.com/badges/50d61230-fa7a-4acf-a818-8e2a839bf223/public_url' },
-  { s: 'CEH',       n: 'Certified Ethical Hacker — Theory + Practical', i: 'EC-Council', d: 'Nov 2024' },
+  { s: 'CEH',       n: 'Certified Ethical Hacker: Theory + Practical', i: 'EC-Council', d: 'Nov 2024' },
   { s: 'CHFI',      n: 'Computer Hacking Forensic Investigator',    i: 'EC-Council',   d: 'Jun 2025' },
   { s: 'PNPT',      n: 'Practical Network Penetration Tester',      i: 'TCM Security', d: 'Nov 2026', url: 'https://certified.tcm-sec.com/494482db-316d-4752-a0a1-2a803d1b2e39#acc.JvBGpa2s' },
   { s: 'PJPT',      n: 'Practical Junior Penetration Tester',       i: 'TCM Security', d: 'Nov 2026', url: 'https://certified.tcm-sec.com/eacd382d-bbd8-4d27-bbb6-a9e15260c184?key=087a6d996b1ced9f85ec96e7b168c21d3c27672e45eb76ca128d45e3e5252fe2#acc.0qQS4xTs' },

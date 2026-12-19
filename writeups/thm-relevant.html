@@ -3,30 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THM Relevant — TryHackMe Writeup · Akshit</title>
-<meta name="description" content="THM Relevant (OffSec Proving Grounds Play) — full walkthrough by Akshit: enumeration, initial access and privilege escalation.">
+<title>THM Relevant - TryHackMe Writeup · Akshit</title>
+<meta name="description" content="THM Relevant (OffSec Proving Grounds Play) - full walkthrough by Akshit: enumeration, initial access and privilege escalation.">
 <meta name="theme-color" content="#030508">
 <meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://akshit0203.github.io/writeups/thm-relevant.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://akshit0203.github.io/writeups/thm-relevant.html">
+<meta property="og:title" content="THM Relevant - TryHackMe Writeup · Akshit">
+<meta property="og:description" content="THM Relevant (OffSec Proving Grounds Play) - full walkthrough by Akshit: enumeration, initial access and privilege escalation.">
+<meta property="og:image" content="https://akshit0203.github.io/assets/img/linkedin-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="THM Relevant - TryHackMe Writeup · Akshit">
+<meta name="twitter:description" content="THM Relevant (OffSec Proving Grounds Play) - full walkthrough by Akshit: enumeration, initial access and privilege escalation.">
+<meta name="twitter:image" content="https://akshit0203.github.io/assets/img/linkedin-banner.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236ba3ff'/%3E%3Cpath d='M9 24 16 8l7 16M12 18h8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="../assets/fonts/grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
 <link rel="stylesheet" href="../assets/css/writeup.css">
 </head>
 <body class="wu-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
 <div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="bg-glow" aria-hidden="true"></div>
 <div class="noise" aria-hidden="true"></div>
 
 <header class="topbar scrolled">
   <div class="wrap">
-    <a class="brand" href="../index.html" aria-label="Akshit — home"><span class="logo">A</span>Akshit</a>
+    <a class="brand" href="../index.html" aria-label="Akshit - home"><span class="logo">A</span>Akshit</a>
     <a class="btn-sm wu-back" href="../index.html#writeups">← all writeups</a>
   </div>
 </header>
 
-<main class="wu-wrap">
+<main class="wu-wrap" id="main-content">
   <header class="wu-head">
-    <p class="eyebrow">TryHackMe · Windows</p>
+    <p class="eyebrow">TryHackMe · Windows · ~11 min read</p>
     <h1>THM Relevant</h1>
     <div class="wu-meta"><span class="wu-pill">Windows</span><span class="wu-date">2026-10-19</span></div>
     <p class="wu-path">anonymous SMB share <span class="arr">→</span> writable share served by IIS <span class="arr">→</span> ASPX web shell <span class="arr">→</span> SeImpersonate <span class="arr">→</span> PrintSpoofer <span class="arr">→</span> SYSTEM</p>
@@ -38,19 +51,19 @@
     <aside class="wu-toc" aria-label="Contents"><p>contents</p><div class="toc">
 <ul>
 <li><a href="#1-reconnaissance">1. Reconnaissance</a></li>
-<li><a href="#2-smb-enumeration-anonymous-share-and-leaked-passwords">2. SMB enumeration — anonymous share and leaked passwords</a></li>
+<li><a href="#2-smb-enumeration-anonymous-share-and-leaked-passwords">2. SMB enumeration - anonymous share and leaked passwords</a></li>
 <li><a href="#3-reusable-smb-methodology">3. Reusable SMB methodology</a></li>
-<li><a href="#4-initial-access-writable-smb-share-served-by-iis">4. Initial access — writable SMB share served by IIS</a></li>
-<li><a href="#5-privilege-escalation-seimpersonate-system-potato-attack">5. Privilege Escalation — SeImpersonate → SYSTEM (Potato attack)</a></li>
+<li><a href="#4-initial-access-writable-smb-share-served-by-iis">4. Initial access - writable SMB share served by IIS</a></li>
+<li><a href="#5-privilege-escalation-seimpersonate-system-potato-attack">5. Privilege Escalation - SeImpersonate → SYSTEM (Potato attack)</a></li>
 <li><a href="#lessons-learned">Lessons Learned</a></li>
 </ul>
 </div>
 </aside>
     <article class="wu-body">
-<p>A Windows Server 2016 box compromised through an <strong>anonymously writable SMB share that is also served by IIS</strong> — upload an <code>.aspx</code> reverse shell, trigger it over HTTP, then escalate from <code>SeImpersonatePrivilege</code> to SYSTEM with a Potato attack (PrintSpoofer / GodPotato).</p>
+<p>A Windows Server 2016 box compromised through an <strong>anonymously writable SMB share that is also served by IIS</strong> - upload an <code>.aspx</code> reverse shell, trigger it over HTTP, then escalate from <code>SeImpersonatePrivilege</code> to SYSTEM with a Potato attack (PrintSpoofer / GodPotato).</p>
 <hr />
 <h2 id="1-reconnaissance">1. Reconnaissance</h2>
-<h3 id="nmap-full-service-scan">Nmap — full service scan</h3>
+<h3 id="nmap-full-service-scan">Nmap - full service scan</h3>
 <pre><code>sudo nmap --min-rate 10000 -sCV -p- -Pn 10.48.176.186
 
 </code></pre>
@@ -222,7 +235,7 @@ Nmap done: 1 IP address (1 host up) scanned in 132.98 seconds
 
 </code></pre>
 <hr />
-<h2 id="2-smb-enumeration-anonymous-share-and-leaked-passwords">2. SMB enumeration — anonymous share and leaked passwords</h2>
+<h2 id="2-smb-enumeration-anonymous-share-and-leaked-passwords">2. SMB enumeration - anonymous share and leaked passwords</h2>
 <p>List the anonymous shares:</p>
 <pre><code>┌──(kali㉿kali)-[~/Downloads]
 └─$ smbclient -L //10.48.176.186 -N
@@ -238,7 +251,7 @@ do_connect: Connection to 10.48.176.186 failed (Error NT_STATUS_RESOURCE_NAME_NO
 Unable to connect with SMB1 -- no workgroup available
 
 </code></pre>
-<p>The <code>nt4wrksv</code> share is non-standard — connect to it:</p>
+<p>The <code>nt4wrksv</code> share is non-standard - connect to it:</p>
 <pre><code>smbclient //10.48.176.186/nt4wrksv -N
 
 </code></pre>
@@ -351,7 +364,7 @@ Finished
 
 </code></pre>
 <blockquote>
-<p><strong>Note — remember <code>url scheme not specified</code>:</strong> Gobuster needs the full <code>http://</code> scheme. <code>-u 10.48.176.186:49663</code> fails; <code>-u http://10.48.176.186:49663</code> works.</p>
+<p><strong>Note - remember <code>url scheme not specified</code>:</strong> Gobuster needs the full <code>http://</code> scheme. <code>-u 10.48.176.186:49663</code> fails; <code>-u http://10.48.176.186:49663</code> works.</p>
 </blockquote>
 <hr />
 <h2 id="3-reusable-smb-methodology">3. Reusable SMB methodology</h2>
@@ -369,7 +382,7 @@ Then read the file in your Kali folder. Use <strong>CyberChef Magic</strong> to 
 <code>echo "&lt;encoded string&gt;" | base64 -d</code></p>
 </blockquote>
 <hr />
-<h2 id="4-initial-access-writable-smb-share-served-by-iis">4. Initial access — writable SMB share served by IIS</h2>
+<h2 id="4-initial-access-writable-smb-share-served-by-iis">4. Initial access - writable SMB share served by IIS</h2>
 <h4 id="aspnet_client-aspx-port-49663-microsoft-iis-httpd">==🔵aspnet_client (.aspx) (Port 49663: Microsoft IIS httpd)==</h4>
 <blockquote>
 <p>==🔵Check whether the share is linked to the webserver== by trying to access the <code>passwords.txt</code> file in the share via HTTP:
@@ -395,7 +408,7 @@ Then confirm it loads over HTTP:
 <pre><code>rlwrap -cAr nc -lvnp 4444
 
 </code></pre>
-<p>Upload the reverse shell to the SMB share — connect again:</p>
+<p>Upload the reverse shell to the SMB share - connect again:</p>
 <pre><code>smbclient //10.48.180.94/nt4wrksv -N
 
 </code></pre>
@@ -466,7 +479,7 @@ c:\windows\system32\inetsrv&gt;
 </code></pre>
 <p>We notice <code>SeImpersonatePrivilege</code> is <strong>Enabled</strong>.</p>
 <hr />
-<h2 id="5-privilege-escalation-seimpersonate-system-potato-attack">5. Privilege Escalation — SeImpersonate → SYSTEM (Potato attack)</h2>
+<h2 id="5-privilege-escalation-seimpersonate-system-potato-attack">5. Privilege Escalation - SeImpersonate → SYSTEM (Potato attack)</h2>
 <p>We use a Potato attack. (The note mentions GodPotato; the working run below uses PrintSpoofer.)</p>
 <h4 id="seimpersonate-seassignprimarytoken-privilege">==🔵SeImpersonate / SeAssignPrimaryToken Privilege==</h4>
 <blockquote>
@@ -508,15 +521,15 @@ C:\Windows\system32&gt;
 <hr />
 <h2 id="lessons-learned">Lessons Learned</h2>
 <ul>
-<li><strong>Enumerate non-standard SMB shares anonymously.</strong> <code>nt4wrksv</code> leaked a <code>passwords.txt</code> of base64-encoded creds — and more importantly was writable.</li>
-<li><strong>Check whether an SMB share is also exposed by the web server.</strong> The share mapped to an IIS virtual directory, so an uploaded <code>.aspx</code> could be executed over HTTP — turning file write into RCE.</li>
+<li><strong>Enumerate non-standard SMB shares anonymously.</strong> <code>nt4wrksv</code> leaked a <code>passwords.txt</code> of base64-encoded creds - and more importantly was writable.</li>
+<li><strong>Check whether an SMB share is also exposed by the web server.</strong> The share mapped to an IIS virtual directory, so an uploaded <code>.aspx</code> could be executed over HTTP - turning file write into RCE.</li>
 <li><strong>Gobuster needs the full URL scheme</strong> (<code>http://host:port</code>), or it errors with <code>url scheme not specified</code>.</li>
 <li><strong>IIS app-pool identities almost always hold <code>SeImpersonatePrivilege</code>.</strong> That single privilege → SYSTEM via PrintSpoofer / GodPotato / JuicyPotato. Keep all Potato variants handy and try each if one fails.</li>
 </ul>
     </article>
   </div>
 
-  <footer class="wu-foot"><a class="btn" href="../index.html#writeups">← Back to all writeups</a></footer>
+  <footer class="wu-foot"><a class="wu-nav prev" href="pg-craft.html"><span>&larr; Previous</span><b>OffSec Craft</b></a><a class="wu-nav all" href="../index.html#writeups">All writeups</a><a class="wu-nav next" href="thm-internal.html"><span>Next &rarr;</span><b>THM Internal</b></a></footer>
 </main>
 </body>
 </html>

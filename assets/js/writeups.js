@@ -1,7 +1,8 @@
-/* CTF / lab writeups — generated from the Obsidian vault by build_writeups.py */
+/* CTF / lab writeups - generated from the Obsidian vault by build_writeups.py */
 window.WRITEUPS = [
   {
     "slug": "htb-certified",
+    "read": 11,
     "name": "HTB Certified",
     "platform": "Hack The Box",
     "os": "Windows",
@@ -27,6 +28,7 @@ window.WRITEUPS = [
   },
   {
     "slug": "htb-cicada",
+    "read": 6,
     "name": "HTB Cicada",
     "platform": "Hack The Box",
     "os": "Windows",
@@ -51,7 +53,8 @@ window.WRITEUPS = [
   },
   {
     "slug": "ad-chain-crosslink",
-    "name": "Hacker Blueprint AD Chain — Crosslink",
+    "read": 44,
+    "name": "Hacker Blueprint AD Chain: Crosslink",
     "platform": "AD Lab · Multi-host",
     "os": "Windows",
     "cat": "ad",
@@ -76,6 +79,7 @@ window.WRITEUPS = [
   },
   {
     "slug": "pg-squid",
+    "read": 8,
     "name": "OffSec Squid",
     "platform": "OffSec PG",
     "os": "Windows",
@@ -101,6 +105,7 @@ window.WRITEUPS = [
   },
   {
     "slug": "pg-craft",
+    "read": 9,
     "name": "OffSec Craft",
     "platform": "OffSec PG",
     "os": "Windows",
@@ -126,6 +131,7 @@ window.WRITEUPS = [
   },
   {
     "slug": "thm-relevant",
+    "read": 11,
     "name": "THM Relevant",
     "platform": "TryHackMe",
     "os": "Windows",
@@ -151,6 +157,7 @@ window.WRITEUPS = [
   },
   {
     "slug": "thm-internal",
+    "read": 14,
     "name": "THM Internal",
     "platform": "TryHackMe",
     "os": "Linux",
@@ -176,6 +183,7 @@ window.WRITEUPS = [
   },
   {
     "slug": "pg-sosimple",
+    "read": 16,
     "name": "OffSec SoSimple",
     "platform": "OffSec PG",
     "os": "Linux",
@@ -201,6 +209,7 @@ window.WRITEUPS = [
   },
   {
     "slug": "pg-dc-1",
+    "read": 19,
     "name": "OffSec DC-1",
     "platform": "OffSec PG",
     "os": "Linux",

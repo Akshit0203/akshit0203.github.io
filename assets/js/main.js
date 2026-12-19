@@ -211,7 +211,7 @@
         <h3>${e(w.name)}</h3>
         <p class="wu-chain">${w.path.map(e).join(' <b>\u2192</b> ')}</p>
         <div class="tags">${w.tags.slice(0, 5).map(t => `<span class="tag">${e(t)}</span>`).join('')}</div>
-        <span class="wu-read">read writeup <svg><use href="#i-arrow"/></svg></span>
+        <div class="wu-foot-row">${w.read ? `<span class="wu-rt">~${e(w.read)} min read</span>` : '<span></span>'}<span class="wu-read">read writeup <svg><use href="#i-arrow"/></svg></span></div>
       </a>`;
     const render = cat => { wuBox.innerHTML = data.filter(w => cat === 'all' || w.cat === cat).map(card).join(''); };
     if (wuFilters) {
@@ -274,16 +274,16 @@
         '<span class="sw"><i></i><i></i><i></i><i></i><i></i><i></i></span>'
       ].join('\n');
     },
-    whoami: () => 'Akshit — penetration tester. B.Tech CS @ VIT Vellore (2022-26), 8/10 CGPA.\nNetworks · Active Directory · web apps · AI security.',
+    whoami: () => 'Akshit, penetration tester. B.Tech CS @ VIT Vellore (2022-26), 8/10 CGPA.\nNetworks · Active Directory · web apps · AI security.',
     awards: () => '<span class="k">[★]</span> Top 1% globally · TryHackMe (Platinum League)\n<span class="k">[★]</span> #1 Diamond League · TryHackMe\n<span class="k">[★]</span> Sponsored C|PENT AI · EC-Council Hackers4Humanity\n<span class="k">[★]</span> National Winner · CloudSEK Student Challenge\n<span class="k">[🎤]</span> Keynote · UP Cyber Cell (800+ attendees)\n→ <span class="hl">cd awards</span>',
-    profiles: () => '<span class="k">THM</span>     Top 1% · 250+ rooms · 24K+ pts · 377-day streak\n<span class="k">OffSec</span>  PG #850 / 6,440+ (India) · 42 labs · 80 flags\n<span class="k">HTB</span>     Level 35 (Skilled) · 15K+ XP · 17 badges\n<span class="k">NeetCode</span> 71 solved · top 12.2% (Python, DSA)\n→ <span class="hl">cd profiles</span>',
-    volunteer: () => '<span class="k">now</span>     Cyber Volunteer · NCCRP, Ministry of Home Affairs (GoI)\n<span class="k">now</span>     Global Cybersecurity Volunteer · ISACA\n<span class="k">2024</span>    E-Summit · E-Cell, IIT Bombay\n<span class="k">2023</span>    Squad Member · Mood Indigo, IIT Bombay\n→ <span class="hl">cd volunteering</span>',
+    profiles: () => '<span class="k">THM</span>     Top 1% · 250+ rooms · 24K+ pts · 377-day streak\n<span class="k">OffSec</span>  PG #850 / 6,440+ (India) · 42 labs · 80 flags\n<span class="k">HTB</span>     Level 35 (Skilled) · 15K+ XP · 17 badges\n<span class="k">NeetCode</span> 71 solved · top 11.9% (Python, DSA)\n→ <span class="hl">cd profiles</span>',
+    volunteer: () => '<span class="k">now</span>     Cyber Volunteer · NCCRP, Ministry of Home Affairs (GoI)\n<span class="k">now</span>     Global Cybersecurity Volunteer · ISACA\n→ <span class="hl">cd volunteering</span>',
     certs: () => '<span class="k">[+]</span> OSCP+  · OffSec\n<span class="k">[+]</span> PNPT   · TCM Security\n<span class="k">[+]</span> eCPPT  · INE Security\n<span class="o">... and 100+ more (' + ((window.CERTS || []).length) + ' listed) →</span> <span class="hl">cd certifications</span>',
     projects: () => (window.PROJECTS || []).slice(0, 8).map((p, i) => `<span class="k">${String(i + 1).padStart(2, '0')}</span> ${esc(p.repo)}`).join('\n') + `\n<span class="o">... ${(window.PROJECTS || []).length} total →</span> <span class="hl">cd projects</span>`,
     experience: () => [['Jun 2026', 'Cyber Security Intern · Gurugram Cyber Police (ranked 3rd)'], ['2026', 'Security Analyst · CloudSEK'], ['2025', 'Security Analyst · Craw Security'], ['2025', 'SDR & RF Security Researcher · Indian Army'], ['2025', 'Jr Cybersecurity Analyst · DATADEFEND'], ['2024-25', '+5 more: Slash Mark, ShadowFox, The Red Users, Craw Security, CFSS'], ['2022-26', 'B.Tech CSE · VIT Vellore']].map(([d, t]) => `<span class="k">${d.padEnd(8)}</span> ${esc(t)}`).join('\n') + '\n→ <span class="hl">cd experience</span>',
     skills: () => 'network pentesting · active directory · web app security\nprivilege escalation · AI/LLM security · splunk & ATT&amp;CK',
     contact: () => 'email    <a href="mailto:contactakshit5@gmail.com">contactakshit5@gmail.com</a>\nlinkedin <a href="https://www.linkedin.com/in/akshit023/" target="_blank" rel="noopener">in/akshit023</a>\ngithub   <a href="https://github.com/Akshit0203" target="_blank" rel="noopener">Akshit0203</a>',
-    nmap: () => 'Starting Nmap against portfolio.local\nPORT     STATE  SERVICE\n22/tcp   <span class="k">open</span>   curiosity\n80/tcp   <span class="k">open</span>   projects\n443/tcp  <span class="k">open</span>   hire-me\n3389/tcp <span class="e">closed</span> excuses\nNmap done: 1 host up — recommend: <span class="hl">contact</span>',
+    nmap: () => 'Starting Nmap against portfolio.local\nPORT     STATE  SERVICE\n22/tcp   <span class="k">open</span>   curiosity\n80/tcp   <span class="k">open</span>   projects\n443/tcp  <span class="k">open</span>   hire-me\n3389/tcp <span class="e">closed</span> excuses\nNmap done: 1 host up, recommend: <span class="hl">contact</span>',
     sudo: () => '<span class="e">akshit is not in the sudoers file. This incident will be reported.</span>',
     ls: () => 'about  skills  experience  projects  certifications  awards  volunteering  profiles  contact',
     pwd: () => '/home/akshit',
@@ -296,7 +296,7 @@
       if (t in map) { go(map[t]); return null; }
       return `<span class="e">cd: ${esc(t)}: No such file or directory</span>`;
     },
-    exit: () => 'nice try. there is no escape — only <span class="hl">contact</span>.'
+    exit: () => 'nice try. there is no escape, only <span class="hl">contact</span>.'
   };
   cmds.cat = cmds.cd;
 
@@ -314,7 +314,7 @@
     hist.push(line); hi = hist.length;
     const [c, ...args] = line.split(/\s+/);
     const fn = cmds[c.toLowerCase()];
-    const out = fn ? fn(args) : `<span class="e">command not found: ${esc(c)}</span> — try <span class="hl">help</span>`;
+    const out = fn ? fn(args) : `<span class="e">command not found: ${esc(c)}</span>, try <span class="hl">help</span>`;
     if (out) print(out);
   };
 

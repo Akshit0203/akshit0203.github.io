@@ -3,31 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hacker Blueprint AD Chain — Crosslink — AD Lab · Multi-host Writeup · Akshit</title>
-<meta name="description" content="Hacker Blueprint AD Chain — Crosslink (OffSec Proving Grounds Play) — full walkthrough by Akshit: enumeration, initial access and privilege escalation.">
+<title>Hacker Blueprint AD Chain: Crosslink - AD Lab · Multi-host Writeup · Akshit</title>
+<meta name="description" content="Hacker Blueprint AD Chain: Crosslink (OffSec Proving Grounds Play) - full walkthrough by Akshit: enumeration, initial access and privilege escalation.">
 <meta name="theme-color" content="#030508">
 <meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://akshit0203.github.io/writeups/ad-chain-crosslink.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://akshit0203.github.io/writeups/ad-chain-crosslink.html">
+<meta property="og:title" content="Hacker Blueprint AD Chain: Crosslink - AD Lab · Multi-host Writeup · Akshit">
+<meta property="og:description" content="Hacker Blueprint AD Chain: Crosslink (OffSec Proving Grounds Play) - full walkthrough by Akshit: enumeration, initial access and privilege escalation.">
+<meta property="og:image" content="https://akshit0203.github.io/assets/img/linkedin-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hacker Blueprint AD Chain: Crosslink - AD Lab · Multi-host Writeup · Akshit">
+<meta name="twitter:description" content="Hacker Blueprint AD Chain: Crosslink (OffSec Proving Grounds Play) - full walkthrough by Akshit: enumeration, initial access and privilege escalation.">
+<meta name="twitter:image" content="https://akshit0203.github.io/assets/img/linkedin-banner.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236ba3ff'/%3E%3Cpath d='M9 24 16 8l7 16M12 18h8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="../assets/fonts/grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css">
 <link rel="stylesheet" href="../assets/css/writeup.css">
 </head>
 <body class="wu-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
 <div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="bg-glow" aria-hidden="true"></div>
 <div class="noise" aria-hidden="true"></div>
 
 <header class="topbar scrolled">
   <div class="wrap">
-    <a class="brand" href="../index.html" aria-label="Akshit — home"><span class="logo">A</span>Akshit</a>
+    <a class="brand" href="../index.html" aria-label="Akshit - home"><span class="logo">A</span>Akshit</a>
     <a class="btn-sm wu-back" href="../index.html#writeups">← all writeups</a>
   </div>
 </header>
 
-<main class="wu-wrap">
+<main class="wu-wrap" id="main-content">
   <header class="wu-head">
-    <p class="eyebrow">AD Lab · Multi-host · Windows</p>
-    <h1>Hacker Blueprint AD Chain — Crosslink</h1>
+    <p class="eyebrow">AD Lab · Multi-host · Windows · ~44 min read</p>
+    <h1>Hacker Blueprint AD Chain: Crosslink</h1>
     <div class="wu-meta"><span class="wu-pill">Windows</span><span class="wu-pill cat">Active Directory</span></div>
     <p class="wu-path">foothold client <span class="arr">→</span> service abuse → SYSTEM <span class="arr">→</span> pivot to internal subnet <span class="arr">→</span> NTLM relay <span class="arr">→</span> second client <span class="arr">→</span> Domain Controller</p>
     <div class="tags"><span class="tag">Active Directory</span><span class="tag">Pivoting</span><span class="tag">Tunneling</span><span class="tag">NTLM Relay</span><span class="tag">Lateral Movement</span></div>
@@ -52,11 +65,10 @@
 <strong>Hosts:</strong> CLIENT-1 <code>10.0.0.32</code> (external) / internal <code>10.0.2.26</code> · CLIENT-2 <code>10.0.2.27</code> · DC <code>10.0.2.100</code> · Kali <code>10.0.0.30</code>
 <strong>Internal subnet:</strong> <code>10.0.2.0/24</code> (reachable only through CLIENT-1)
 <strong>Starting credential:</strong> <code>eturner : Ya-Boy14</code>
-<strong>Lab:</strong> AD Chain_07 — a domain controller and two Windows clients (22 steps, ~2:31:58).</p>
+<strong>Lab:</strong> AD Chain_07 - a domain controller and two Windows clients (22 steps, ~2:31:58).</p>
 <hr />
 <h2 id="attack-chain">Attack Chain</h2>
 <h3 id="step-1-sweep-the-network-and-scan-the-client">Step 1: Sweep the Network and Scan the Client</h3>
-<p><em>Timestamp: 0:00</em></p>
 <p>The lab gives one range and one credential. A sweep of the range finds a single live host, a Windows client in the domain <code>hack-academy.local</code>, and the credential is valid on it at once. A full TCP scan of that host then lists the services we can work with: SMB, RDP, WinRM and the RPC ports that come with a domain joined machine.</p>
 <p><strong>Kali</strong></p>
 <pre><code>cd AD_CHAIN_7
@@ -99,7 +111,6 @@
 </blockquote>
 <hr />
 <h3 id="step-2-confirm-the-credential-on-every-service">Step 2: Confirm the Credential on Every Service</h3>
-<p><em>Timestamp: 5:00</em></p>
 <p>The account is valid over WMI and RDP but refused by WinRM, so there is no remote shell yet and the way in is a desktop. That is the pattern to keep in mind for the rest of the chain: the account works, but only on some services of some hosts.</p>
 <p>Reading the saved scan again is not wasted time. It shows the RPC range and the WinRM port that the protocol checks just used, which is the map the later hosts are compared against.</p>
 <p><strong>Kali</strong></p>
@@ -131,7 +142,6 @@
 </blockquote>
 <hr />
 <h3 id="step-3-spider-the-shares-and-read-what-it-finds">Step 3: Spider the Shares and Read What It Finds</h3>
-<p><em>Timestamp: 6:20</em></p>
 <p>The share listing shows two non-default shares next to the administrative ones: one for internal applications and one for IT support. A share like that is where a deployment script or a handover note lives, and a note often carries a password.</p>
 <p>The spider module walks both shares, downloads the small files and writes one index per host. Five files come back, three under IT support and two under internal applications, and the index lists the path and size of each so nothing has to be opened blind.</p>
 <p><strong>Kali</strong></p>
@@ -163,7 +173,6 @@
 </blockquote>
 <hr />
 <h3 id="step-4-read-the-deployment-script-for-credentials">Step 4: Read the Deployment Script for Credentials</h3>
-<p><em>Timestamp: 8:20</em></p>
 <p>The internal applications share holds two files: a readme and a deployment script. The readme is a plain description of the share and an address to contact for access, which is not an account: trying it as a user name fails at once.</p>
 <p>The deployment script is the find. It creates a service and hardcodes the account it runs as, with the password next to it, because the deployment has to authenticate to a file server. That is a second domain credential, and it is a service account, so it may have rights that a person does not.</p>
 <p><strong>Kali</strong></p>
@@ -202,7 +211,7 @@
 </code></pre>
 <p>Opens the notes file for editing.
 <strong>Why:</strong> The new account and its password are written down next to the first one, with the host they work on.</p>
-<p><strong>Kali (gedit — pass file)</strong></p>
+<p><strong>Kali (gedit - pass file)</strong></p>
 <pre><code>eturner : Ya-Boy14
 svc_webapi : Andrew,3
 
@@ -214,7 +223,6 @@ svc_webapi : Andrew,3
 </blockquote>
 <hr />
 <h3 id="step-5-read-the-it-support-notes">Step 5: Read the IT Support Notes</h3>
-<p><em>Timestamp: 12:24</em></p>
 <p>The second share holds three short notes. The backup schedule names a retired backup service account, which is a name to keep even though it is retired. The firewall note says outbound traffic is unrestricted and lists the three inbound ports, which explains why a reverse shell out of this host will work and why a bind shell from outside would not.</p>
 <p>The onboarding checklist is the useful one. It says new accounts get a temporary password made of a word and the current year, which turns a weak process into a small, precise guess list rather than a brute force.</p>
 <p><strong>Kali</strong></p>
@@ -258,7 +266,6 @@ svc_webapi : Andrew,3
 </blockquote>
 <hr />
 <h3 id="step-6-log-in-as-the-service-account">Step 6: Log in as the Service Account</h3>
-<p><em>Timestamp: 15:48</em></p>
 <p>The notes file is printed to have the pair in front of us, then the service account is tested on every service. It is valid over SMB, WMI and RDP, and over WinRM it returns an administrative result, which is the difference from the first account: this one is in the remote management group on the client.</p>
 <p>The remote shell opens with the account in its own profile, and from here the machine can be examined without a desktop.</p>
 <p><strong>Kali</strong></p>
@@ -308,7 +315,6 @@ svc_webapi : Andrew,3
 </blockquote>
 <hr />
 <h3 id="step-7-find-the-second-network-card">Step 7: Find the Second Network Card</h3>
-<p><em>Timestamp: 17:56</em></p>
 <p>The address listing in the new session shows two adapters: the one we came in on, and a second one on a subnet we have never seen. The listener list confirms the same picture from the other direction, because the host has a listener bound to the second address and nothing else on it.</p>
 <p>On our side the tool folder is prepared: the privilege scripts are published with a plain web server, and our own address is confirmed so the target can pull from it.</p>
 <p><strong>CLIENT-1 (WinRM)</strong></p>
@@ -352,7 +358,6 @@ svc_webapi : Andrew,3
 </blockquote>
 <hr />
 <h3 id="step-8-run-the-privilege-checks-on-the-client">Step 8: Run the Privilege Checks on the Client</h3>
-<p><em>Timestamp: 22:28</em></p>
 <p>The host is staged with the two checkers. The first download has to be repeated with the basic parsing switch, because the web client falls back to an old engine that is not available on the host, and the plain download writes the script to disk where the second attempt runs it from the file system.</p>
 <p>The checks report nothing critical about patches or registry settings, which keeps the focus on services. That is where the next step goes, and the service name comes from the deployment script we read in the share.</p>
 <p><strong>Kali</strong></p>
@@ -390,7 +395,6 @@ svc_webapi : Andrew,3
 </blockquote>
 <hr />
 <h3 id="step-9-repoint-the-web-api-service-at-our-shell">Step 9: Repoint the Web API Service at Our Shell</h3>
-<p><em>Timestamp: 32:12</em></p>
 <p>The deployment script said the service is called <code>WebAPISvc</code>, and that name is wrong: three attempts fail with the service does not exist error. The real name is one word longer (<code>WebAPIService</code>), and the query proves it as soon as the right name is used.</p>
 <p>The configuration matters more than the state. The service starts on demand and runs as the local system account, and our account is an administrator on the host, so the binary path can be changed. The payload is built for our address and the port the listener will use, it is downloaded into the tasks folder, and the service is pointed at it. Starting the service runs the payload as system, and the identity check on the listener confirms it.</p>
 <p><strong>Kali</strong></p>
@@ -458,7 +462,6 @@ svc_webapi : Andrew,3
 </blockquote>
 <hr />
 <h3 id="step-10-make-the-account-an-admin-and-dump-secrets">Step 10: Make the Account an Admin and Dump Secrets</h3>
-<p><em>Timestamp: 37:40</em></p>
 <p>A shell as system is powerful but it dies with the process, so the service account is added to the local administrators first. That keeps administrative access over the network after the payload is gone, and the next check confirms it with an administrative result on the host.</p>
 <p>Three stores are then read with the account: the local hashes, the logon process memory, and the LSA secrets. The local hashes belong to the machine, and the LSA secrets hold the machine account keys and the cached domain logons. Here the cache is empty of new users, which tells us the next identity has to come from somewhere else on the host.</p>
 <p><strong>CLIENT-1 (SYSTEM)</strong></p>
@@ -508,7 +511,6 @@ svc_webapi : Andrew,3
 </blockquote>
 <hr />
 <h3 id="step-11-enumerate-the-host-from-the-system-shell">Step 11: Enumerate the Host from the System Shell</h3>
-<p><em>Timestamp: 42:20</em></p>
 <p>The reverse shell lands in a command prompt, where the first command fails because it is not a shell built in. Starting PowerShell from it gives a usable session, and the root listing shows two folders that a default install does not have: one for services and one for shares.</p>
 <p>The recycle bin is examined because deleted files sometimes hold a configuration a user removed by hand. The folder needs quotes around its name, because the dollar sign otherwise starts a variable, and the forced listing then shows one hidden folder per account. Both are empty or hold only the desktop settings file, so the recycling is a dead end.</p>
 <p>The local account list and the domain account list are the last thing here. The domain list holds several service accounts, and those names are what the next search is built around.</p>
@@ -565,10 +567,9 @@ svc_webapi : Andrew,3
 </blockquote>
 <hr />
 <h3 id="step-12-search-the-disk-for-the-account-names">Step 12: Search the Disk for the Account Names</h3>
-<p><em>Timestamp: 45:58</em></p>
 <p>The domain list is trimmed to the accounts that matter, one name per line, and the names are turned into a comma separated list in quotes so they can be pasted into a search pattern. That file is worth keeping, because the same pattern is used on every host.</p>
 <p>The search covers the whole disk, skips the Windows folder, and looks inside configuration, script, log and key files for a password keyword or one of the account names. The first run drowns the screen, because application data holds thousands of localisation files. Each run adds one exclusion, and after four passes the output is two lines: a configuration file with a service account name and the deployment script we already read.</p>
-<p><strong>Kali (gedit — users file)</strong></p>
+<p><strong>Kali (gedit - users file)</strong></p>
 <pre><code>Administrator
 kpatel
 svc_legacy
@@ -599,7 +600,6 @@ svc_reports
 </blockquote>
 <hr />
 <h3 id="step-13-read-the-web-configuration-and-take-the-password">Step 13: Read the Web Configuration and Take the Password</h3>
-<p><em>Timestamp: 59:12</em></p>
 <p>The first hit is a configuration file for a web service, and the file names the account the service runs as plus its password, both in clear. That is a domain user, so the credential is worth the same as any other, and it goes into the notes next to the two we have.</p>
 <p>The password follows the onboarding pattern from the checklist: a word and a year, here with a symbol at the front and the year at the end. That is exactly the kind of password a policy produces, and the note about the pattern is what makes it reusable on other accounts.</p>
 <p><strong>CLIENT-1 (SYSTEM)</strong></p>
@@ -620,7 +620,7 @@ svc_reports
 </code></pre>
 <p>Opens the notes file to add the account and its password.
 <strong>Why:</strong> The pair is written with the file it came from, which is what the report needs.</p>
-<p><strong>Kali (gedit — pass file)</strong></p>
+<p><strong>Kali (gedit - pass file)</strong></p>
 <pre><code>pass file -&gt;
 Ya-Boy14
 Andrew,3
@@ -634,7 +634,6 @@ Andrew,3
 </blockquote>
 <hr />
 <h3 id="step-14-build-a-tunnel-into-the-second-network">Step 14: Build a Tunnel into the Second Network</h3>
-<p><em>Timestamp: 1:02:36</em></p>
 <p>The second subnet cannot be reached from our machine, but the client can reach it, so the tunnel goes through the client. The proxy runs on Kali with a generated certificate, and the agent runs on the client and connects back out. The agent binary is published by the same web server that served the checkers and pulled into the tasks folder.</p>
 <p>The console belongs to the proxy. We select the session, read the interfaces the agent reports, create an interface on our side, attach the internal subnet as its route, and start the tunnel. Only after the start does the route become live, which is why a scan before it finds nothing.</p>
 <p><strong>Kali</strong></p>
@@ -732,7 +731,6 @@ Andrew,3
 </blockquote>
 <hr />
 <h3 id="step-15-spray-the-new-credential-inside-the-tunnel">Step 15: Spray the New Credential inside the Tunnel</h3>
-<p><em>Timestamp: 1:08:28</em></p>
 <p>Back in the chain folder, the password file is printed and the new account is tested against the controller through the tunnel. It is valid, so the three internal hosts are written into a target file and the whole set is tested at once.</p>
 <p>The account is valid on all three hosts. Over WinRM it is administrative on the second client only, and over RDP it reaches the first client. The share listing then adds the detail that matters: the second client publishes a backup share, which is a folder full of scripts that run on a schedule.</p>
 <p><strong>Kali</strong></p>
@@ -754,7 +752,7 @@ ls
 </code></pre>
 <p>Tests the new account against the controller through the tunnel.
 <strong>Why:</strong> One host first proves the credential and the route before the whole list is used.</p>
-<p><strong>Kali (gedit — ips file)</strong></p>
+<p><strong>Kali (gedit - ips file)</strong></p>
 <pre><code>10.0.2.27
 10.0.2.26
 10.0.2.100
@@ -803,7 +801,6 @@ ls
 </blockquote>
 <hr />
 <h3 id="step-16-read-the-backup-scripts-and-the-policy-file">Step 16: Read the Backup Scripts and the Policy File</h3>
-<p><em>Timestamp: 1:14:12</em></p>
 <p>The downloaded backup share holds three files, and all three are generic: a template, a restore guide and a schedule that only names a mailbox. Nothing in them is usable, which is worth knowing before more time goes into them.</p>
 <p>The domain-wide policy share on the controller is the better target. The logon script in it is old and still holds a <code>net use</code> line with a service account and its password, and the comment says the script is deprecated, which is exactly why nobody removed the credential.</p>
 <p>The group policy folder next to it is the classic check. A recursive text search for the cached password attribute finds one match inside a group preference file, and the file names a group membership and the encrypted password of the account it adds.</p>
@@ -867,7 +864,6 @@ ls
 </blockquote>
 <hr />
 <h3 id="step-17-move-to-the-second-client-with-winrm">Step 17: Move to the Second Client with WinRM</h3>
-<p><em>Timestamp: 1:21:08</em></p>
 <p>The account is checked on the three hosts again, now from the chain folder, and the WinRM check confirms the second client is the only host where it returns an administrative result. The shell opens on that client and the identity is confirmed.</p>
 <p>The token is a plain user with no administrative group, which is expected: WinRM access on this host comes from a remote management membership, not from a local administrator group. A listener listing is the important part of the enumeration, because the application we have been reading about listens only on the loopback address of this machine.</p>
 <p><strong>Kali</strong></p>
@@ -911,7 +907,6 @@ ls
 </blockquote>
 <hr />
 <h3 id="step-18-forward-the-localhost-service-through-the-client">Step 18: Forward the localhost Service through the Client</h3>
-<p><em>Timestamp: 1:23:40</em></p>
 <p>The application we read about in the configuration file runs on the second client and listens only on the loopback interface. Our tunnel ends at the first client, which cannot reach that port either, so the connection needs a second hop. The tool for that is a single binary that opens a reverse tunnel: the server runs on the first client, which both machines can reach, and the client runs on the second and forwards the loopback port to it.</p>
 <p>The privilege check on the second client reports nothing we can use, so the application is the path. A netcat listener and a web server are already running from earlier work, and a Jenkins listener on the loopback port is confirmed by the socket list and by the password file we read from its folder.</p>
 <p>The forwarded port answers on the first client, and the login page asks for the initial administrator password, which is the file we just read. The application is now a route to a service account with more rights than our user.</p>
@@ -974,7 +969,6 @@ ls
 </blockquote>
 <hr />
 <h3 id="step-19-run-commands-through-a-build-job">Step 19: Run Commands through a Build Job</h3>
-<p><em>Timestamp: 1:51:00</em></p>
 <p>The application is a build server, and the unlocked administrator account can create a job that runs a shell command. A build step that executes Windows commands runs them as the account the service runs under, which on this install is more privileged than our user.</p>
 <p>A job called <code>appa</code> is created with one build step of the type that runs a Windows batch command. Its first command is <code>net localgroup administrators kpatel /add</code>, which adds our domain account to the local administrators of the machine, and it is saved and built. The build runs and the group change is confirmed from our shell with the local account list.</p>
 <p>Two more lines run in the same step afterwards: <code>net user test Password123! /add</code> creates a local test account, and <code>net localgroup administrators test /add</code> puts it in the same group. That second change proves the step runs with administrative rights and leaves an account behind that does not depend on the domain.</p>
@@ -1002,7 +996,6 @@ ls
 </blockquote>
 <hr />
 <h3 id="step-20-dump-the-second-clients-secrets">Step 20: Dump the Second Client's Secrets</h3>
-<p><em>Timestamp: 1:55:12</em></p>
 <p>With the group membership in place, the same account is administrative on the second client over the network, and the routine is the one used on the first: a remote command to confirm the context, then the local hashes, the logon process memory and the LSA secrets.</p>
 <p>The local hashes include a new local account, and the LSA secrets hold the machine keys and a cached logon for a local user. The logon scan finds a cached ticket for that user, which is another password to try offline. The local user list is read as well, because a description next to a local account is as good a hint as one in the domain.</p>
 <p><strong>Kali</strong></p>
@@ -1058,7 +1051,6 @@ ls
 </blockquote>
 <hr />
 <h3 id="step-21-try-the-temporary-password-from-a-description">Step 21: Try the Temporary Password from a Description</h3>
-<p><em>Timestamp: 2:00:24</em></p>
 <p>The user table from the controller carries a description for a monitoring service account that says the temporary password is a single word and that a reset is required. Two attempts with that word fail, the second with a stray character appended, and the wording is the reason: the account has to change the password before it can be used, and a service account cannot do that itself.</p>
 <p>The account is not worth more time while the search for files goes on. On the second client the same disk search runs again with the local account names added to the pattern, and after a few exclusions the useful line appears: a backup script under the scripts folder names a service account in the administrator group.</p>
 <p><strong>Kali</strong></p>
@@ -1084,7 +1076,6 @@ ls
 </blockquote>
 <hr />
 <h3 id="step-22-read-the-backup-script-and-take-the-domain">Step 22: Read the Backup Script and Take the Domain</h3>
-<p><em>Timestamp: 2:27:08</em></p>
 <p>The scripts folder at the root of the second client holds a single backup script, and the script hardcodes a service account that belongs to the domain administrators. The password is written next to it because the script has to authenticate to the controller share.</p>
 <p>The credential is tested against the whole list, and it answers as an administrative result on all three hosts, which is the signature of a domain administrator. A remote command confirms the group membership on the controller, and the enumeration of the domain database then prints every hash in the domain, including the Administrator.</p>
 <p>The Administrator hash is enough to open a remote shell on the controller without a password, and the identity check there is the end of the chain.</p>
@@ -1124,7 +1115,7 @@ ls
 </code></pre>
 <p>Sprays the password file against the new account.
 <strong>Why:</strong> One line in the file is the password from the script, and the result is an administrative answer on all three hosts.</p>
-<p><strong>Kali (gedit — pass2 file)</strong></p>
+<p><strong>Kali (gedit - pass2 file)</strong></p>
 <pre><code>&lt;svc_admin password from backup script&gt;
 
 </code></pre>
@@ -1207,7 +1198,7 @@ ls
 <tr>
 <td>svc_admin</td>
 <td>(in <code>pass2</code>, begins with <code>-</code>)</td>
-<td>Backup sync script on CLIENT-2 — Domain Admin</td>
+<td>Backup sync script on CLIENT-2 - Domain Admin</td>
 </tr>
 <tr>
 <td>Administrator</td>
@@ -1224,7 +1215,7 @@ ls
     </article>
   </div>
 
-  <footer class="wu-foot"><a class="btn" href="../index.html#writeups">← Back to all writeups</a></footer>
+  <footer class="wu-foot"><a class="wu-nav prev" href="htb-cicada.html"><span>&larr; Previous</span><b>HTB Cicada</b></a><a class="wu-nav all" href="../index.html#writeups">All writeups</a><a class="wu-nav next" href="pg-squid.html"><span>Next &rarr;</span><b>OffSec Squid</b></a></footer>
 </main>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* =========================================================
-   3D layer — no libraries.
+   3D layer - no libraries.
    1. Mouse-driven 3D tilt on cards
    2. Terminal parallax that follows the mouse
    ========================================================= */
