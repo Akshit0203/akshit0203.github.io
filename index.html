@@ -57,6 +57,8 @@
   <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v10H9zM5 15V5h10"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 14l2 2 4-4"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
@@ -87,6 +89,7 @@
       <a href="#volunteering"><span class="n">08.</span>volunteer</a>
       <a href="#profiles"><span class="n">09.</span>profiles</a>
       <a href="#writeups"><span class="n">10.</span>writeups</a>
+      <a href="#report"><span class="n">11.</span>report</a>
       <a class="btn-sm" href="#contact">contact</a>
     </nav>
   </div>
@@ -564,7 +567,7 @@
 <section class="section" id="speaking">
   <div class="wrap">
     <div class="sec-head reveal">
-      <div><p class="eyebrow">07 / speaking</p><h2>On stage</h2></div>
+      <div><p class="eyebrow">07 / speaking</p><h2>Public speaking</h2></div>
       <p>Invited sessions for universities, students and professionals, from technical deep dives to career guidance. Beyond these, I regularly run small-group and one-on-one sessions for people who reach out on LinkedIn.</p>
     </div>
     <div class="talks">
@@ -683,6 +686,44 @@
     </div>
     <div class="filters wu-filters" id="wu-filters"></div>
     <div class="wu-cards" id="wu-cards"></div>
+  </div>
+</section>
+
+<!-- ================= REPORT ================= -->
+<section class="section" id="report">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><p class="eyebrow">11 / report</p><h2>Sample pentest report</h2></div>
+      <p>A full penetration test report I wrote end to end, from first scan to Domain Admin, with findings, evidence and remediation. Built on a lab environment using fictional company data.</p>
+    </div>
+    <article class="report-card reveal">
+      <a class="report-cover" href="assets/docs/akshit-sample-pentest-report.pdf" target="_blank" rel="noopener" aria-label="Open the sample penetration test report (PDF)">
+        <img src="assets/img/report-cover.webp" alt="Cover page of the sample penetration test report" width="1347" height="1743" loading="lazy" decoding="async">
+        <span class="report-cover-tag"><svg><use href="#i-doc"/></svg>PDF · 66 pages</span>
+      </a>
+      <div class="report-body">
+        <h3>Network Penetration Test &amp; Active Directory Compromise</h3>
+        <p class="report-lead">A zero-knowledge external start, OSINT and a brute-forced webmail login, pivoted through a dual-homed mail server into the internal network, then chained Kerberoasting, credential reuse and a credential-passback flaw all the way to full Active Directory domain compromise.</p>
+        <div class="report-sev">
+          <span class="rs rs-crit"><b>5</b> Critical</span>
+          <span class="rs rs-high"><b>6</b> High</span>
+          <span class="rs rs-mod"><b>1</b> Moderate</span>
+          <span class="rs rs-info"><b>3</b> Informational</span>
+        </div>
+        <ul class="report-pts">
+          <li>Executive summary, risk ratings and a vulnerability report card</li>
+          <li>15 findings with impact, evidence and step-by-step remediation</li>
+          <li>Full attack path to Domain Admin, plus host, credential and tool appendices</li>
+          <li>Mapped to NIST SP 800-115, OWASP WSTG and MITRE ATT&amp;CK</li>
+        </ul>
+        <div class="report-tags">
+          <span class="tag">External &amp; Internal</span><span class="tag">Active Directory</span><span class="tag">Kerberoasting</span><span class="tag">Pivoting</span><span class="tag">Credential Attacks</span>
+        </div>
+        <div class="report-cta">
+          <a class="btn primary" href="assets/docs/akshit-sample-pentest-report.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>View report</a>
+        </div>
+      </div>
+    </article>
   </div>
 </section>
 

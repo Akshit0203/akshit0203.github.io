@@ -367,3 +367,76 @@
     if (!open) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 })();
+
+/* AI agent buddy: a small robot that follows the mouse (desktop only).
+   It faces the way it is moving, swings its arms while travelling, sways when idle
+   and waves when the pointer is over something clickable. */
+(function () {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var bot = document.createElement('div');
+  bot.className = 'agent-bot';
+  bot.setAttribute('aria-hidden', 'true');
+  bot.innerHTML = '<div class="ab-face">' +
+    '<img class="ab-body" src="assets/img/agent-body.webp" alt="" width="268" height="240" decoding="async">' +
+    '<img class="ab-arm ab-arm-l" src="assets/img/agent-arm-l.webp" alt="" width="268" height="240" decoding="async">' +
+    '<img class="ab-arm ab-arm-r" src="assets/img/agent-arm-r.webp" alt="" width="268" height="240" decoding="async">' +
+    '</div>';
+  document.body.appendChild(bot);
+  var face = bot.firstChild, armL = bot.querySelector('.ab-arm-l'), armR = bot.querySelector('.ab-arm-r');
+  /* the robot always faces into the page (toward the content): when the pointer is on the left half it sits
+     just left of the pointer facing right; on the right half it sits just right of it facing left */
+  var GAP = 14, OY = 18, BW = 52;
+  var x = innerWidth / 2, y = innerHeight / 2, vx = 0, vy = 0, tx = x, ty = y;
+  var raf = 0, phase = 0, dir = 1, alert = false;
+  var overText = false, TEXTY = 'p,li,h1,h2,h3,h4,h5,h6,a,button,blockquote,figcaption,td,th,dt,dd,label,.tag,.chip,.name,.by,.kind,.when,.award,.eyebrow';
+  var ARM0 = 15.5, raNow = -15.5;       /* the arm's natural angle is ~15.5deg below level */
+  var clamp = function (v, a) { return Math.max(-a, Math.min(a, v)); };
+  function step(now) {
+    var gx = tx + (dir === 1 ? -(BW + GAP) : GAP), gy = ty + OY;
+    vx = (vx + (gx - x) * 0.06) * 0.78;   /* spring toward the target, with damping */
+    vy = (vy + (gy - y) * 0.06) * 0.78;
+    x += vx; y += vy;
+    var speed = Math.min(Math.hypot(vx, vy), 12);
+    face.classList.toggle('flip', dir === -1);
+    phase += 0.05 + speed * 0.07;
+    var swing = Math.sin(phase) * Math.min(12, 2 + speed * 1.6);
+    var idle = Math.sin(now / 650) * 3;
+    var la = swing + idle;
+    var bob = Math.sin(now / 520) * 3;
+    var tilt = clamp(vx * 1.2, 14);
+    /* the content-side arm points at the cursor (what you're reading): aim from its shoulder to the pointer */
+    var BH = BW * 240 / 268;
+    var sx = x + BW * (dir === 1 ? 0.699 : 0.301), sy = y + bob + BH * 0.546;
+    /* on text: aim at the cursor (the line being read). in empty space: point straight across at the content */
+    var aim = overText ? Math.atan2(ty - sy, (tx - sx) * dir) * 180 / Math.PI : 0;   /* in the robot's own (unflipped) frame */
+    aim = Math.max(-80, Math.min(35, aim));
+    var raTarget = aim - ARM0 - tilt * dir - swing * 0.35 + (alert ? Math.sin(now / 90) * 4 : 0);
+    raNow += (raTarget - raNow) * 0.25;
+    var ra = raNow;
+    armL.style.transform = 'rotate(' + la.toFixed(2) + 'deg)';
+    armR.style.transform = 'rotate(' + ra.toFixed(2) + 'deg)';
+    bot.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (y + bob).toFixed(1) + 'px,0) rotate(' + tilt.toFixed(2) + 'deg)';
+    raf = requestAnimationFrame(step);
+  }
+  addEventListener('pointermove', function (e) {
+    /* which half of the screen the pointer is on decides the side; a dead zone in the middle avoids flip-flopping */
+    var mid = innerWidth / 2;
+    if (e.clientX < mid - 60) dir = 1;
+    else if (e.clientX > mid + 60) dir = -1;
+    tx = e.clientX; ty = e.clientY;
+    /* is the pointer over readable content? (the robot itself ignores the pointer, so it never gets in the way) */
+    var el = document.elementFromPoint(tx, ty);
+    overText = !!(el && el.closest(TEXTY));
+    if (!bot.classList.contains('on')) { x = tx + (dir === 1 ? -(BW + GAP) : GAP); y = ty + OY; bot.classList.add('on'); }
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: true });
+  document.addEventListener('pointerleave', function () { bot.classList.remove('on'); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && raf) { cancelAnimationFrame(raf); raf = 0; }
+  });
+  document.addEventListener('pointerover', function (e) {
+    alert = !!e.target.closest('a,button,.chip,.filter,[role="button"]');
+    bot.classList.toggle('alert', alert);
+  });
+})();
