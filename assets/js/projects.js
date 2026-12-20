@@ -157,7 +157,27 @@ window.PROJECTS = [
   };
   const icon = c => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[c] || ICONS.exploit}</svg>`;
 
-  grid.innerHTML = list.map((p, i) => {
+  /* grouped into broader sections (each with a full-width heading); cards keep their own category label */
+  const GROUPS = [
+    { id: 'off',  label: 'Offensive security & AppSec',      icon: 'exploit', cats: ['exploit', 'net'] },
+    { id: 'def',  label: 'Detection, malware & forensics',   icon: 'siem',    cats: ['siem', 'malware', 'dfir'] },
+    { id: 'ai',   label: 'AI, automation & infrastructure',  icon: 'ai',      cats: ['ai', 'infra', 'data'] },
+    { id: 'rf',   label: 'Wireless & RF',                    icon: 'rf',      cats: ['rf'] },
+    { id: 'iot',  label: 'IoT & embedded',                   icon: 'iot',     cats: ['iot'] }
+  ];
+  const groupOf = c => GROUPS.find(g => g.cats.includes(c)) || GROUPS[GROUPS.length - 1];
+  const gOrd = c => GROUPS.indexOf(groupOf(c)), cOrd = c => groupOf(c).cats.indexOf(c);
+  const sortedIdx = list.map((p, i) => i).sort((a, b) => gOrd(list[a].cat) - gOrd(list[b].cat) || cOrd(list[a].cat) - cOrd(list[b].cat) || a - b);
+  const gCount = g => list.filter(p => groupOf(p.cat) === g).length;
+  let lastG = null;
+  grid.innerHTML = sortedIdx.map(i => {
+    const p = list[i], g = groupOf(p.cat);
+    const head = g !== lastG ? `<div class="proj-group" data-g="${g.id}"><span class="pg-ic">${icon(g.icon)}</span><h3>${esc(g.label)}</h3><span class="pg-n">${gCount(g)} projects</span></div>` : '';
+    lastG = g;
+    return head.replace('data-g=', `data-cats="${g.cats.join(' ')}" data-g=`) + projCard(p, i);
+  }).join('');
+
+  function projCard(p, i) {
     const url = GH + p.repo;
     return `<article class="proj reveal" data-cat="${p.cat}" data-i="${i}">
       <a class="proj-img" href="${url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
@@ -172,13 +192,14 @@ window.PROJECTS = [
         <a class="repo" href="${url}" target="_blank" rel="noopener"><svg><use href="#i-gh"/></svg>view repository</a>
       </div>
     </article>`;
-  }).join('');
+  }
 
   // image fallback chain: .jpg → .png → .webp → .jpeg → placeholder
   grid.querySelectorAll('.proj-img img').forEach(img => {
     img.addEventListener('load', () => {
       img.parentElement.classList.add('has-img');
-      if (img.naturalWidth / img.naturalHeight > 2.3) img.classList.add('wide'); // banners: show whole image
+      // whole image is shown; a blurred copy of it fills the rest of the box
+      img.parentElement.style.setProperty('--pbg', `url("${img.currentSrc || img.src}")`);
     });
     img.addEventListener('error', () => {
       const n = +img.dataset.ext + 1;
@@ -188,22 +209,46 @@ window.PROJECTS = [
   });
 
   // filters + show more
-  const cards = [...grid.children];
+  const cards = [...grid.querySelectorAll('.proj')];
+  const heads = [...grid.querySelectorAll('.proj-group')];
   const counts = list.reduce((a, p) => (a[p.cat] = (a[p.cat] || 0) + 1, a), {});
   filters.innerHTML = `<button class="filter on" data-pf="all">all <span>${list.length}</span></button>` +
     Object.keys(CATS).filter(k => counts[k]).map(k => `<button class="filter" data-pf="${k}">${esc(CATS[k].toLowerCase())} <span>${counts[k]}</span></button>`).join('');
 
   const moreBtn = document.getElementById('project-more');
   let current = 'all', expanded = false;
+  /* before "show all": the shortlist (first INITIAL projects in the PROJECTS list, in that order) as a flat grid.
+     after "show all": everything, grouped under headings. */
+  const grouped = [...grid.children];
+  const featHead = document.createElement('div');
+  featHead.className = 'proj-group proj-featured';
+  featHead.innerHTML = `<span class="pg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><h3>Featured</h3><span class="pg-n">${INITIAL} picks</span>`;
+  const shortlist = cards.filter(c => +c.dataset.i < INITIAL).sort((x, y) => x.dataset.i - y.dataset.i);
+  /* layouts: 'pinned' = Featured only (before show all); 'full' = Featured on top, then every other project under its group;
+     'filter' = one category, no headings */
+  const rest = grouped.filter(el => !shortlist.includes(el));
+  const isRest = c => !shortlist.includes(c);
+  heads.forEach(h => {
+    const cs = h.dataset.cats.split(' '), n = cards.filter(c => cs.includes(c.dataset.cat) && isRest(c)).length;
+    h.querySelector('.pg-n').textContent = `${n} project${n === 1 ? '' : 's'}`;
+  });
+  let layout = null;
   const apply = (initial) => {
-    let shown = 0;
+    const mode = current !== 'all' ? 'filter' : expanded ? 'full' : 'pinned';
+    if (layout !== mode) {
+      if (mode === 'filter') { featHead.remove(); grid.append(...grouped); }
+      else if (mode === 'pinned') grid.append(featHead, ...shortlist);
+      else grid.append(featHead, ...shortlist, ...rest);
+      layout = mode;
+    }
     const matches = cards.filter(c => current === 'all' || c.dataset.cat === current);
+    let shown = 0;
     cards.forEach(c => {
-      const match = matches.includes(c);
-      const visible = match && (expanded || current !== 'all' || shown < INITIAL);
+      const visible = mode === 'pinned' ? shortlist.includes(c) : matches.includes(c);
       if (visible) { shown++; if (!initial) c.classList.add('in'); }
       c.classList.toggle('hide', !visible);
     });
+    heads.forEach(h => { const cs = h.dataset.cats.split(' '); h.classList.toggle('hide', mode !== 'full' || !cards.some(c => cs.includes(c.dataset.cat) && isRest(c))); });
     const hidden = matches.length - shown;
     moreBtn.hidden = hidden <= 0 && !expanded || current !== 'all';
     moreBtn.querySelector('span').textContent = expanded ? 'Show fewer projects' : `Show all ${matches.length} projects`;

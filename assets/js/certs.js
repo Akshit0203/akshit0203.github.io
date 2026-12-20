@@ -196,18 +196,25 @@ window.CERT_FEATURED = [
   const logoOf = c => c.badge || LOGO_BY_NAME[c.n] || LOGO_BY_ISSUER[c.i];
   const abbr = i => ABBR[i] || i.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
 
-  const sorted = list.map((c, idx) => ({ ...c, idx })).sort((a, b) => (b.key ? 1 : 0) - (a.key ? 1 : 0) || when(b.d) - when(a.d) || a.idx - b.idx);
+  /* priority order: most recognised first; anything not listed follows by key status, then date */
+  const PRIORITY = ["OffSec Certified Professional+ (OSCP+)", "OffSec Certified Professional (OSCP)", "Practical Network Penetration Tester (PNPT)", "Certified Professional Penetration Tester (eCPPT)", "CompTIA Security+", "Certified Ethical Hacker (CEH): Master", "Cisco Certified Network Associate (CCNA)", "AWS Certified Solutions Architect – Associate", "Certified Ethical Hacker (CEH): Practical", "CompTIA Network+", "Junior Penetration Tester (eJPT)", "Practical Junior Penetration Tester (PJPT)", "Microsoft Certified: Security, Compliance & Identity Fundamentals (SC-900)", "Microsoft Certified: Azure Fundamentals (AZ-900)", "AWS Certified Cloud Practitioner", "AWS Certified AI Business Strategist", "Certified Ethical Hacker (CEH)", "Microsoft Certified: Azure AI Fundamentals (AI-900)", "INE Certified Cloud Associate (ICCA)", "Computer Hacking Forensic Investigator (CHFI)", "Cyber Security 101 (SEC1)", "Practical Penetration Testing", "Jr Penetration Tester", "CompTIA Pentest+ Learning Path", "Practical Ethical Hacking", "[PEN1] Complete Offensive Pentesting", "Windows Privilege Escalation", "[WINPE1] Windows Privilege Escalation for Offensive Pentesting", "Linux Privilege Escalation", "[LINPE1] Linux Privilege Escalation for Offensive Pentesting", "[PAD1] Active Directory for Pentesters: Red Teaming on Windows Domains", "External Pentest Playbook", "[BASH1] Shell Scripting for Automation", "CloudSEK External Threat Monitoring Solutions", "Cyber Security Analyst", "AWS Skill Builder Exam Prep: AI Business Strategist", "Linux 100", "Programming 100: Fundamentals", "Certified Network Security Practitioner (CNSP)", "Certified AppSec Practitioner (CAP)", "Certified Blue Team Fundamentals (BTF)", "Certified Cyber Security Analyst (C3SA)", "Certified Network Security Fundamentals (CNSF)", "GitHub Foundations", "OCI Certified Generative AI Professional", "OCI Certified Architect Associate", "OCI 2025 Certified AI Foundations Associate", "OCI Certified Foundations Associate", "Vulnerability Management Foundations", "Student SOC Program Foundations"];
+  /* already shown as highlighted tiles above: in the default view they go to the end of the list */
+  const FEATURED_FULL = new Set(["OffSec Certified Professional+ (OSCP+)", "Practical Network Penetration Tester (PNPT)", "Certified Professional Penetration Tester (eCPPT)", "CompTIA Security+", "CompTIA Network+", "Certified Ethical Hacker (CEH): Master", "Certified Ethical Hacker (CEH): Practical", "Certified Ethical Hacker (CEH)", "Computer Hacking Forensic Investigator (CHFI)", "Practical Junior Penetration Tester (PJPT)", "Junior Penetration Tester (eJPT)", "INE Certified Cloud Associate (ICCA)", "Cyber Security 101 (SEC1)", "AWS Certified Solutions Architect – Associate", "AWS Certified AI Business Strategist", "AWS Certified Cloud Practitioner", "Cisco Certified Network Associate (CCNA)", "Microsoft Certified: Security, Compliance & Identity Fundamentals (SC-900)", "Microsoft Certified: Azure AI Fundamentals (AI-900)", "Microsoft Certified: Azure Fundamentals (AZ-900)"]);
+  const rank = c => { const r = PRIORITY.indexOf(c.n); return r < 0 ? 1e4 : r; };
+  const sorted = list.map((c, idx) => ({ ...c, idx })).sort((a, b) => rank(a) - rank(b) || (b.key ? 1 : 0) - (a.key ? 1 : 0) || when(b.d) - when(a.d) || a.idx - b.idx);
   grid.innerHTML = sorted.map(c => {
     const col = (CATS[c.c] || CATS.other).color;
     const tag = c.url ? 'a' : 'div';
     const attrs = c.url ? ` href="${esc(c.url)}" target="_blank" rel="noopener" title="Verify credential"` : '';
-    return `<${tag} class="cert${c.key ? ' key' : ''}" data-c="${c.c}" data-q="${esc((c.n + ' ' + c.i).toLowerCase())}" style="--c:${col}"${attrs}>
+    return `<${tag} class="cert${c.key ? ' key' : ''}" data-n="${esc(c.n)}" data-c="${c.c}" data-q="${esc((c.n + ' ' + c.i).toLowerCase())}" style="--c:${col}"${attrs}>
       ${logoOf(c) ? `<img class="dot dot-badge" src="${esc(logoOf(c))}" alt="" loading="lazy">` : `<span class="dot">${esc(abbr(c.i))}</span>`}
       <div class="cert-txt"><div class="name">${esc(c.n)}</div><div class="by">${esc(c.i)} · ${esc(c.d)}${c.url ? ' <span class="verify">· verify ↗</span>' : ''}</div></div>
     </${tag}>`;
   }).join('');
 
   const cards = [...grid.children];
+  const defaultCards = [...cards.filter(el => !FEATURED_FULL.has(el.dataset.n)), ...cards.filter(el => FEATURED_FULL.has(el.dataset.n))];
+  let order = null;
   const counts = list.reduce((a, c) => (a[c.c] = (a[c.c] || 0) + 1, a), {});
   filters.innerHTML = `<button class="filter on" data-cf="all">all <span>${list.length}</span></button>` +
     Object.keys(CATS).filter(k => counts[k]).map(k => `<button class="filter" data-cf="${k}">${esc(CATS[k].label)} <span>${counts[k]}</span></button>`).join('');
@@ -215,8 +222,10 @@ window.CERT_FEATURED = [
   let cat = 'all', q = '', expanded = false;
   const apply = () => {
     const narrowed = cat !== 'all' || q;
+    const want = narrowed ? cards : defaultCards;
+    if (order !== want) { grid.append(...want); order = want; }
     let shown = 0, matches = 0;
-    cards.forEach(el => {
+    want.forEach(el => {
       const ok = (cat === 'all' || el.dataset.c === cat) && (!q || el.dataset.q.includes(q));
       if (ok) matches++;
       const vis = ok && (expanded || narrowed || shown < INITIAL);
