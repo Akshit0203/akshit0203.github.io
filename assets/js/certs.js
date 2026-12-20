@@ -28,7 +28,7 @@ window.CERTS = [
   { n: 'AWS Certified AI Business Strategist', i: 'Amazon Web Services', d: 'Oct 2026', c: 'ai', key: true, url: 'https://www.credly.com/badges/16b045e3-61d5-4eea-9599-c5d8646f3453/public_url' },
   { n: 'Microsoft Certified: Azure Fundamentals (AZ-900)', i: 'Microsoft', d: 'Jun 2026', c: 'cloud', key: true, url: 'https://learn.microsoft.com/api/credentials/share/en-us/89720216/B7608BA90A7B0A64?sharingId=834497DC613889F0' },
   { n: 'Certified Network Security Practitioner (CNSP)', i: 'The SecOps Group', d: 'Feb 2026', c: 'net', key: true, url: 'https://candidate.speedexam.net/certificate.aspx?SSTATE=am4131EniU8ntjp4bO5mXZdsIV5V5n%2FIXJjzJ%2B57pLH9q7j3M6a%2ButANWms1hnO2ZjB9qwtG3pvQvx6VdpjF1tX1pw9tNcazLTtNIYXoYMI%3D' },
-  { n: 'GitHub Foundations', i: 'GitHub', d: 'Nov 2025', c: 'prog', key: true, url: 'https://learn.microsoft.com/api/credentials/share/en-us/89720216/89B65E6732DFD33D?sharingId=834497DC613889F0' },
+  { n: 'GitHub Foundations', i: 'GitHub', d: 'Nov 2025', c: 'prog', key: true, badge: 'assets/img/certs/github-foundations-badge.webp', bw: 260, bh: 257, url: 'https://learn.microsoft.com/api/credentials/share/en-us/89720216/89B65E6732DFD33D?sharingId=834497DC613889F0' },
   { n: 'OCI Certified Architect Associate', i: 'Oracle', d: 'Oct 2025', c: 'cloud', key: true, url: 'https://catalog-education.oracle.com/pls/certview/sharebadge?id=587D12F39CF3C36E7C4F9D02B861D2937AE7DB4DD257AFCC0EBA13CED6BBA01D' },
   { n: 'OCI Certified Generative AI Professional', i: 'Oracle', d: 'Oct 2025', c: 'ai', key: true, url: 'https://catalog-education.oracle.com/pls/certview/sharebadge?id=6C82967F62E6AC6F0CBAB37C5CCCFCF11D3FBCBEED7FFFBF9893512E5D589644' },
   { n: 'OCI Certified Foundations Associate', i: 'Oracle', d: 'Oct 2025', c: 'cloud', key: true, url: 'https://catalog-education.oracle.com/ords/certview/sharebadge?id=16BEBC1F3FBA56B1C46842891B5F58162E4D75223467F2899F3A1372443111F9' },
@@ -131,24 +131,24 @@ window.CERTS = [
 
 /* Highlighted certifications (the big cards above the list), in display order. */
 window.CERT_FEATURED = [
-  { s: 'OSCP+',     n: 'OffSec Certified Professional+',            i: 'OffSec',       d: 'Dec 2026', url: 'https://credentials.offsec.com/122cd1ee-f9f3-411f-bf6e-58fb8d64fcd1' },
-  { s: 'Security+', n: 'CompTIA Security+',                         i: 'CompTIA',      d: 'Oct 2025', url: 'https://www.credly.com/badges/d85918c8-1406-4ab2-b8ed-068ef418d6d8/public_url' },
-  { s: 'Network+',  n: 'CompTIA Network+',                          i: 'CompTIA',      d: 'Jun 2025', url: 'https://www.credly.com/badges/50d61230-fa7a-4acf-a818-8e2a839bf223/public_url' },
-  { s: 'CEH',       n: 'Certified Ethical Hacker: Theory + Practical', i: 'EC-Council', d: 'Nov 2024' },
-  { s: 'CHFI',      n: 'Computer Hacking Forensic Investigator',    i: 'EC-Council',   d: 'Jun 2025' },
-  { s: 'PNPT',      n: 'Practical Network Penetration Tester',      i: 'TCM Security', d: 'Nov 2026', url: 'https://certified.tcm-sec.com/494482db-316d-4752-a0a1-2a803d1b2e39#acc.JvBGpa2s' },
-  { s: 'PJPT',      n: 'Practical Junior Penetration Tester',       i: 'TCM Security', d: 'Nov 2026', url: 'https://certified.tcm-sec.com/eacd382d-bbd8-4d27-bbb6-a9e15260c184?key=087a6d996b1ced9f85ec96e7b168c21d3c27672e45eb76ca128d45e3e5252fe2#acc.0qQS4xTs' },
-  { s: 'eCPPT',     n: 'Certified Professional Penetration Tester', i: 'INE Security', d: 'Nov 2026', url: 'https://certs.ine.com/b680f15b-7f78-44bf-a835-98d2e45f819a#acc.9Wqa7Ayj' },
-  { s: 'eJPT',      n: 'Junior Penetration Tester',                 i: 'INE Security', d: 'Oct 2026', url: 'https://certs.ine.com/179f7f30-bc40-491d-8bcc-e607e4a8e513#acc.mp04C7XH' },
-  { s: 'ICCA',      n: 'INE Certified Cloud Associate',             i: 'INE Security', d: 'Oct 2025', url: 'https://certs.ine.com/7e3d1d03-00d0-46de-b536-99f2daee89f8' },
-  { s: 'SEC1',      n: 'Cyber Security 101',                        i: 'TryHackMe',    d: 'Feb 2026', url: 'https://www.credly.com/badges/57ad42b8-211d-41fe-a981-6f2f8b1f4093' },
-  { s: 'SAA',       n: 'Solutions Architect – Associate',           i: 'AWS',          d: 'Oct 2025', url: 'https://www.credly.com/badges/f673cefa-4974-4104-97aa-9ba8b375a230' },
-  { s: 'AIBS',      n: 'AI Business Strategist',                    i: 'AWS',          d: 'Oct 2026', url: 'https://www.credly.com/badges/16b045e3-61d5-4eea-9599-c5d8646f3453/public_url' },
-  { s: 'CCP',       n: 'Cloud Practitioner',                        i: 'AWS',          d: 'Jun 2025', url: 'https://www.credly.com/badges/88476b83-fc1e-49fb-b2b7-652a4fabf2e2/public_url' },
-  { s: 'CCNA',      n: 'Cisco Certified Network Associate',         i: 'Cisco',        d: 'Jun 2025', url: 'https://www.credly.com/badges/22251836-bd48-4ed7-92ca-dfeb80520f74/public_url' },
-  { s: 'SC-900',    n: 'Security, Compliance & Identity Fundamentals', i: 'Microsoft', d: 'Jun 2025', url: 'https://www.credly.com/badges/5cf50853-fba0-48e1-9a8f-de430399fde0/public_url' },
-  { s: 'AI-900',    n: 'Azure AI Fundamentals',                     i: 'Microsoft',    d: 'Jun 2025', url: 'https://www.credly.com/badges/4b029bf0-e0dd-473a-8d3c-95e822de2b19/public_url' },
-  { s: 'AZ-900',    n: 'Azure Fundamentals',                        i: 'Microsoft',    d: 'Jun 2026', url: 'https://learn.microsoft.com/api/credentials/share/en-us/89720216/B7608BA90A7B0A64?sharingId=834497DC613889F0' }
+  { s: 'OSCP+',     n: 'OffSec Certified Professional+',            i: 'OffSec',       d: 'Dec 2026', url: 'https://credentials.offsec.com/122cd1ee-f9f3-411f-bf6e-58fb8d64fcd1', img: 'assets/img/certs/oscp-plus.webp', iw: 1000, ih: 773 },
+  { s: 'PNPT',      n: 'Practical Network Penetration Tester',      i: 'TCM Security', d: 'Nov 2026', url: 'https://certified.tcm-sec.com/494482db-316d-4752-a0a1-2a803d1b2e39#acc.JvBGpa2s', img: 'assets/img/certs/pnpt.webp', iw: 1000, ih: 773 },
+  { s: 'eCPPT',     n: 'Certified Professional Penetration Tester', i: 'INE Security', d: 'Nov 2026', url: 'https://certs.ine.com/b680f15b-7f78-44bf-a835-98d2e45f819a#acc.9Wqa7Ayj', img: 'assets/img/certs/ecppt.webp', iw: 1000, ih: 773 },
+  { s: 'Security+', n: 'CompTIA Security+',                         i: 'CompTIA',      d: 'Oct 2025', url: 'https://www.credly.com/badges/d85918c8-1406-4ab2-b8ed-068ef418d6d8/public_url', badge: 'assets/img/certs/security-plus-badge.webp', bw: 260, bh: 247 },
+  { s: 'Network+',  n: 'CompTIA Network+',                          i: 'CompTIA',      d: 'Jun 2025', url: 'https://www.credly.com/badges/50d61230-fa7a-4acf-a818-8e2a839bf223/public_url', badge: 'assets/img/certs/network-plus-badge.webp', bw: 260, bh: 247 },
+  { s: 'CEH',       n: 'Certified Ethical Hacker: Theory + Practical', i: 'EC-Council', d: 'Nov 2024', badge: 'assets/img/certs/ceh-badge.webp', bw: 260, bh: 260 },
+  { s: 'CHFI',      n: 'Computer Hacking Forensic Investigator',    i: 'EC-Council',   d: 'Jun 2025', badge: 'assets/img/certs/chfi-badge.webp', bw: 260, bh: 186 },
+  { s: 'PJPT',      n: 'Practical Junior Penetration Tester',       i: 'TCM Security', d: 'Nov 2026', url: 'https://certified.tcm-sec.com/eacd382d-bbd8-4d27-bbb6-a9e15260c184?key=087a6d996b1ced9f85ec96e7b168c21d3c27672e45eb76ca128d45e3e5252fe2#acc.0qQS4xTs', badge: 'assets/img/certs/pjpt-badge.webp', bw: 259, bh: 260 },
+  { s: 'eJPT',      n: 'Junior Penetration Tester',                 i: 'INE Security', d: 'Oct 2026', url: 'https://certs.ine.com/179f7f30-bc40-491d-8bcc-e607e4a8e513#acc.mp04C7XH', badge: 'assets/img/certs/ejpt-badge.webp', bw: 185, bh: 240 },
+  { s: 'ICCA',      n: 'INE Certified Cloud Associate',             i: 'INE Security', d: 'Oct 2025', url: 'https://certs.ine.com/7e3d1d03-00d0-46de-b536-99f2daee89f8', badge: 'assets/img/certs/icca-badge.webp', bw: 199, bh: 260 },
+  { s: 'SEC1',      n: 'Cyber Security 101',                        i: 'TryHackMe',    d: 'Feb 2026', url: 'https://www.credly.com/badges/57ad42b8-211d-41fe-a981-6f2f8b1f4093', badge: 'assets/img/certs/thm-sec1-badge.webp', bw: 217, bh: 260 },
+  { s: 'SAA',       n: 'Solutions Architect – Associate',           i: 'AWS',          d: 'Oct 2025', url: 'https://www.credly.com/badges/f673cefa-4974-4104-97aa-9ba8b375a230', badge: 'assets/img/certs/aws-saa-badge.webp', bw: 225, bh: 260 },
+  { s: 'AIBS',      n: 'AI Business Strategist',                    i: 'AWS',          d: 'Oct 2026', url: 'https://www.credly.com/badges/16b045e3-61d5-4eea-9599-c5d8646f3453/public_url', badge: 'assets/img/certs/aws-aibs-badge.webp', bw: 194, bh: 260 },
+  { s: 'CCP',       n: 'Cloud Practitioner',                        i: 'AWS',          d: 'Jun 2025', url: 'https://www.credly.com/badges/88476b83-fc1e-49fb-b2b7-652a4fabf2e2/public_url', badge: 'assets/img/certs/aws-ccp-badge.webp', bw: 225, bh: 260 },
+  { s: 'CCNA',      n: 'Cisco Certified Network Associate',         i: 'Cisco',        d: 'Jun 2025', url: 'https://www.credly.com/badges/22251836-bd48-4ed7-92ca-dfeb80520f74/public_url', badge: 'assets/img/certs/ccna-badge.webp', bw: 260, bh: 167 },
+  { s: 'SC-900',    n: 'Security, Compliance & Identity Fundamentals', i: 'Microsoft', d: 'Jun 2025', url: 'https://www.credly.com/badges/5cf50853-fba0-48e1-9a8f-de430399fde0/public_url', badge: 'assets/img/certs/sc-900-badge.webp', bw: 252, bh: 260 },
+  { s: 'AI-900',    n: 'Azure AI Fundamentals',                     i: 'Microsoft',    d: 'Jun 2025', url: 'https://www.credly.com/badges/4b029bf0-e0dd-473a-8d3c-95e822de2b19/public_url', badge: 'assets/img/certs/ai-900-badge.webp', bw: 252, bh: 260 },
+  { s: 'AZ-900',    n: 'Azure Fundamentals',                        i: 'Microsoft',    d: 'Jun 2026', url: 'https://learn.microsoft.com/api/credentials/share/en-us/89720216/B7608BA90A7B0A64?sharingId=834497DC613889F0', badge: 'assets/img/certs/az-900-badge.webp', bw: 252, bh: 260 },
 ];
 
 /* ---------- render highlighted ---------- */
@@ -159,11 +159,12 @@ window.CERT_FEATURED = [
   box.innerHTML = window.CERT_FEATURED.map(c => {
     const tag = c.url ? 'a' : 'div';
     const attrs = c.url ? ` href="${esc(c.url)}" target="_blank" rel="noopener" title="Verify credential"` : '';
-    return `<${tag} class="cf"${attrs}>
-      <div class="seal"><svg><use href="#i-shield"/></svg></div>
+    return `<${tag} class="cf${c.img ? ' cf-big' : ''}"${attrs}>
+      ${c.badge ? `<img class="cf-badge" src="${esc(c.badge)}" alt="${esc(c.s)} badge" width="${c.bw}" height="${c.bh}" loading="lazy">` : '<div class="seal"><svg><use href="#i-shield"/></svg></div>'}
       <div class="cf-iss">${esc(c.i)}</div>
       <div class="name">${esc(c.s)}</div>
       <div class="full">${esc(c.n)}</div>
+      ${c.img ? `<img class="cf-img" src="${esc(c.img)}" alt="${esc(c.n)} certificate" width="${c.iw}" height="${c.ih}" loading="lazy">` : ''}
       <div class="by">${esc(c.d)}${c.url ? ' <span class="cf-v">verify ↗</span>' : ''}</div>
     </${tag}>`;
   }).join('');
@@ -187,6 +188,12 @@ window.CERT_FEATURED = [
     'GitHub': 'GH', 'Google Cloud': 'G', 'Google · Coursera': 'G', 'The SecOps Group': 'SO', 'CyberWarFare Labs': 'CWL', 'Hack Smarter Labs': 'HS',
     'LinkedIn Learning': 'in', 'GeeksforGeeks': 'GfG', 'Anthropic': 'A', 'ISC2': 'ISC', 'IBM': 'IBM', 'Cyber Octopus': 'CO', 'Red Team Leaders': 'RTL',
     'Hacker Blueprint': 'HB', 'MeitY (Govt. of India)': 'GoI', 'NPTEL': 'NP', 'MathWorks': 'MW' };
+  const LOGO_BY_NAME = {"Practical Junior Penetration Tester (PJPT)": "assets/img/certs/pjpt-badge.webp", "Junior Penetration Tester (eJPT)": "assets/img/certs/ejpt-badge.webp", "INE Certified Cloud Associate (ICCA)": "assets/img/certs/icca-badge.webp", "AWS Certified AI Business Strategist": "assets/img/certs/aws-aibs-badge.webp", "AWS Certified Solutions Architect – Associate": "assets/img/certs/aws-saa-badge.webp", "AWS Certified Cloud Practitioner": "assets/img/certs/aws-ccp-badge.webp", "Microsoft Certified: Azure Fundamentals (AZ-900)": "assets/img/certs/az-900-badge.webp", "Microsoft Certified: Azure AI Fundamentals (AI-900)": "assets/img/certs/ai-900-badge.webp", "Microsoft Certified: Security, Compliance & Identity Fundamentals (SC-900)": "assets/img/certs/sc-900-badge.webp", "CompTIA Security+": "assets/img/certs/security-plus-badge.webp", "CompTIA Network+": "assets/img/certs/network-plus-badge.webp", "Computer Hacking Forensic Investigator (CHFI)": "assets/img/certs/chfi-badge.webp", "Certified Ethical Hacker (CEH): Master": "assets/img/certs/ceh-badge.webp", "Cisco Certified Network Associate (CCNA)": "assets/img/certs/ccna-badge.webp", "Cyber Security 101 (SEC1)": "assets/img/certs/thm-sec1-badge.webp"};
+  LOGO_BY_NAME['Certified Ethical Hacker (CEH): Practical'] = LOGO_BY_NAME['Certified Ethical Hacker (CEH)'] = 'assets/img/issuers/ceh.webp';
+  LOGO_BY_NAME['AWS Skill Builder Exam Prep: AI Business Strategist'] = 'assets/img/issuers/aws-skill-builder.webp';
+  LOGO_BY_NAME['AI Skills Fest 2026'] = 'assets/img/issuers/ai-skills-fest.webp';
+  const LOGO_BY_ISSUER = {"OffSec": "assets/img/issuers/offsec.webp", "TCM Security": "assets/img/issuers/tcm.webp", "INE Security": "assets/img/issuers/ine.webp", "Hacker Blueprint": "assets/img/issuers/hackerblueprint.webp", "CyberWarFare Labs": "assets/img/issuers/cwl.webp", "Red Team Leaders": "assets/img/issuers/rtl.webp", "Microsoft": "assets/img/issuers/microsoft.webp", "The SecOps Group": "assets/img/issuers/secops.webp", "Oracle": "assets/img/issuers/oracle.webp", "Bitten Tech": "assets/img/issuers/bitten.webp", "Hack Smarter Labs": "assets/img/issuers/hacksmarter.webp", "TryHackMe": "assets/img/issuers/tryhackme.webp", "Udemy": "assets/img/issuers/udemy.webp", "GeeksforGeeks": "assets/img/issuers/gfg.webp", "Samsung": "assets/img/issuers/samsung.webp", "Qualys": "assets/img/issuers/qualys.webp", "Anthropic": "assets/img/issuers/anthropic.webp", "Scaler": "assets/img/issuers/scaler.webp", "CloudSEK": "assets/img/issuers/cloudsek.webp", "WebVeda": "assets/img/issuers/webveda.webp", "McKinsey & Company": "assets/img/issuers/mckinsey-forward.webp", "Vityarthi": "assets/img/issuers/vityarthi.webp", "UST": "assets/img/issuers/ust.webp", "TheTechUnique Academy": "assets/img/issuers/techunique.webp", "Craw Security": "assets/img/issuers/craw.webp", "OSINTCon": "assets/img/issuers/osintcon.webp", "Infosys Springboard": "assets/img/issuers/infosys.webp", "NPTEL": "assets/img/issuers/nptel.webp", "LinkedIn Learning": "assets/img/issuers/linkedin-learning.webp", "IBM": "assets/img/issuers/ibm.webp", "Great Learning": "assets/img/issuers/great-learning.webp", "ISC2": "assets/img/issuers/isc2.webp", "StockWiz Technologies": "assets/img/issuers/stockwiz.webp", "Cyber Octopus": "assets/img/issuers/cyber-octopus.webp", "Microsoft Imagine Cup": "assets/img/issuers/ms-student-ambassador.webp", "OPSWAT Academy": "assets/img/issuers/opswat-icip.webp", "Google Cloud": "assets/img/issuers/google-cloud.webp", "Shield Net Security": "assets/img/issuers/shield-net.webp", "MeitY (Govt. of India)": "assets/img/issuers/meity.webp", "Qubits Tensors": "assets/img/issuers/qubits-tensors.webp", "Skill Nation": "assets/img/issuers/skill-nation.webp", "Google · Coursera": "assets/img/issuers/coursera.webp", "MathWorks": "assets/img/issuers/mathworks.webp"};
+  const logoOf = c => c.badge || LOGO_BY_NAME[c.n] || LOGO_BY_ISSUER[c.i];
   const abbr = i => ABBR[i] || i.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
 
   const sorted = list.map((c, idx) => ({ ...c, idx })).sort((a, b) => (b.key ? 1 : 0) - (a.key ? 1 : 0) || when(b.d) - when(a.d) || a.idx - b.idx);
@@ -195,7 +202,7 @@ window.CERT_FEATURED = [
     const tag = c.url ? 'a' : 'div';
     const attrs = c.url ? ` href="${esc(c.url)}" target="_blank" rel="noopener" title="Verify credential"` : '';
     return `<${tag} class="cert${c.key ? ' key' : ''}" data-c="${c.c}" data-q="${esc((c.n + ' ' + c.i).toLowerCase())}" style="--c:${col}"${attrs}>
-      <span class="dot">${esc(abbr(c.i))}</span>
+      ${logoOf(c) ? `<img class="dot dot-badge" src="${esc(logoOf(c))}" alt="" loading="lazy">` : `<span class="dot">${esc(abbr(c.i))}</span>`}
       <div class="cert-txt"><div class="name">${esc(c.n)}</div><div class="by">${esc(c.i)} · ${esc(c.d)}${c.url ? ' <span class="verify">· verify ↗</span>' : ''}</div></div>
     </${tag}>`;
   }).join('');

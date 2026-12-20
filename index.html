@@ -63,6 +63,9 @@
 
 <div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="bg-grid" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grid-hot" aria-hidden="true"></div>
+<div class="cursor-glow" aria-hidden="true"></div>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="bg-glow" aria-hidden="true"></div>
 <div class="noise" aria-hidden="true"></div>
@@ -96,7 +99,7 @@
       <div class="status reveal"><i></i>Open to full-time pentest &amp; AI security roles</div>
       <p class="hi reveal">$ whoami</p>
       <h1 class="reveal"><span class="grad">Akshit</span></h1>
-      <p class="role reveal"><span class="typed" data-words='["Penetration Tester","Network Penetration Tester","Active Directory Attacker","Privilege Escalation (Linux &amp; Windows)","Pivoting &amp; Tunneling","Password Attacks","Web App Pentester","VAPT","AI Security Researcher"]'>Penetration Tester</span></p>
+      <p class="role reveal"><span class="typed" data-words='["Penetration Tester","Network Penetration Tester","Active Directory Security","Privilege Escalation (Linux &amp; Windows)","Pivoting &amp; Tunneling","Web App Pentester","VAPT","AI Security"]'>Penetration Tester</span></p>
       <p class="lead reveal">I look for ways into networks and applications, then explain clearly how to close them.</p>
       <p class="creds reveal"><b>OSCP+</b> · <b>PNPT</b> · <b>eCPPT</b> · TryHackMe Top 1% · 10 security internships</p>
       <div class="cta reveal">
@@ -141,32 +144,50 @@
     </div>
     <div class="skills">
       <article class="skill reveal">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="8.5" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg></div>
-        <h3>Network Penetration Testing</h3>
-        <p>External and internal assessments: enumeration, service exploitation, pivoting and lateral movement.</p>
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
+        <div class="sk-logos"><img class="sk-logo" src="assets/img/os/linux.webp" alt="Linux" width="253" height="300" loading="lazy"></div>
+        <h3>Linux Privilege Escalation</h3>
+        <p>From user to root: SUID binaries, sudo abuse, exposed credentials and keys, and kernel or polkit exploits like PwnKit.</p>
+      </article>
+      <article class="skill reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
+        <div class="sk-logos"><img class="sk-logo" src="assets/img/os/windows.webp" alt="Windows" width="300" height="300" loading="lazy"></div>
+        <h3>Windows Privilege Escalation</h3>
+        <p>From low-privilege shell to SYSTEM: token abuse like SeImpersonate and SeBackupPrivilege, weak services and misconfigurations.</p>
       </article>
       <article class="skill reveal">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 6.5 17M12 11.5l5.5 5.5"/></svg></div>
+        <div class="sk-logos"><img class="sk-logo sk-logo-ad" src="assets/img/os/active-directory.webp" alt="Active Directory" width="393" height="226" loading="lazy"></div>
         <h3>Active Directory</h3>
         <p>Attacking AD environments end to end: Kerberos abuse, credential attacks, ACL paths and domain compromise.</p>
       </article>
       <article class="skill reveal">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M8 14l-2 2 2 2M16 14l2 2-2 2M13 13l-2 6"/></svg></div>
+        <div class="sk-logos"><img class="sk-logo sk-logo-owasp" src="assets/img/tools/owasp.webp" alt="OWASP" width="420" height="126" loading="lazy"><img class="sk-logo" src="assets/img/tools/burp-suite.webp" alt="Burp Suite" width="196" height="200" loading="lazy"></div>
         <h3>Web Application Security</h3>
         <p>Finding and exploiting web flaws, from file-upload RCE to auth bypass, with working proofs of concept.</p>
       </article>
       <article class="skill reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M7.5 6h9M17.5 8 13.5 16.5M6.5 8l3.3 6.6"/><path d="m10.3 13.2-.5 1.4 1.4-.4"/></svg></div>
+        <div class="sk-logos"><img class="sk-logo sk-logo-wide" src="assets/img/tools/ligolo-ng.webp" alt="Ligolo-ng" width="520" height="82" loading="lazy"></div>
+        <h3>Pivoting &amp; Tunneling</h3>
+        <p>Reaching networks that are not directly exposed: SSH tunnels, port forwarding and proxying through compromised hosts into internal subnets.</p>
+      </article>
+      <article class="skill reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="8.5" y="14" width="7" height="7" rx="1.5"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg></div>
+        <div class="sk-logos"><img class="sk-logo sk-logo-nmap" src="assets/img/tools/nmap.webp" alt="Nmap" width="360" height="167" loading="lazy"><img class="sk-logo" src="assets/img/tools/metasploit.webp" alt="Metasploit" width="167" height="220" loading="lazy"></div>
+        <h3>Network Penetration Testing</h3>
+        <p>External and internal assessments: enumeration, service exploitation and lateral movement.</p>
+      </article>
+      <article class="skill reveal">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4z"/></svg></div>
+        <div class="sk-logos"><img class="sk-logo sk-tile" src="assets/img/tools/mitre-atlas.webp" alt="MITRE ATLAS" width="200" height="200" loading="lazy"><img class="sk-logo sk-tile" src="assets/img/tools/owasp-genai.webp" alt="OWASP GenAI Security Project" width="200" height="200" loading="lazy"></div>
         <h3>AI Security</h3>
         <p>Testing LLM-driven systems and tooling, and building human-in-the-loop AI workflows for authorized pentests.</p>
       </article>
       <article class="skill reveal">
-        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
-        <h3>Privilege Escalation</h3>
-        <p>Turning a foothold into full control on Windows and Linux: misconfigurations, services, tokens and kernels.</p>
-      </article>
-      <article class="skill reveal">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6M11 8v6"/></svg></div>
+        <div class="sk-logos sk-logos-stack"><img class="sk-logo sk-logo-stk" src="assets/img/tools/splunk.webp" alt="Splunk" width="440" height="123" loading="lazy"><img class="sk-logo sk-logo-stk" src="assets/img/tools/mitre-attack.webp" alt="MITRE ATT&amp;CK" width="440" height="129" loading="lazy"></div>
         <h3>Detection &amp; Investigation</h3>
         <p>Reading the other side: SIEM investigations in Splunk, mapped to MITRE ATT&amp;CK with clear remediation.</p>
       </article>
@@ -192,6 +213,7 @@
 
       <div class="tl-item reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/gurugram-cyber-police.webp" alt="Gurugram Cyber Police logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Cyber Security Intern (GPCSSI)</h3><span class="when">Jun 2026</span></div>
           <p class="org"><b>Gurugram Cyber Police · Haryana Police</b> · Gurugram · On-site · <span class="emp">Internship</span></p>
           <p class="award">🏆 Ranked 3rd in the program, selected from 15,000+ applicants nationwide</p>
@@ -209,6 +231,7 @@
 
       <div class="tl-item reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/cloudsek.webp" alt="CloudSEK logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Security Analyst</h3><span class="when">Feb – May 2026</span></div>
           <p class="org"><b>CloudSEK</b> · Bengaluru · On-site · <span class="emp">Internship</span></p>
           <p class="award">🏆 National Winner, CloudSEK's inaugural Student Challenge, earned the interview for this role</p>
@@ -227,6 +250,7 @@
 
       <div class="tl-item reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/craw.webp" alt="Craw Security logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Security Analyst</h3><span class="when">May – Jul 2025</span></div>
           <p class="org"><b>Craw Security</b> · Saket, Delhi · On-site · <span class="emp">Internship</span></p>
           <ul>
@@ -245,6 +269,7 @@
 
       <div class="tl-item reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/indian-army.webp" alt="Indian Army logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>SDR Waveform Development &amp; RF Security Researcher</h3><span class="when">May 2025</span></div>
           <p class="org"><b>Indian Army</b> · Signals Tech Eval &amp; Adaptation Group (STEAG) · Central Delhi · On-site · <span class="emp">Internship</span></p>
           <p class="award">🏆 Selected through a national-level evaluation for SDR and RF security research with the Indian Army</p>
@@ -265,6 +290,7 @@
 
       <div class="tl-item reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/datadefend.webp" alt="DATADEFEND logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Junior Cybersecurity Analyst</h3><span class="when">Jan – Apr 2025</span></div>
           <p class="org"><b>DATADEFEND</b> · Gurugram · On-site · <span class="emp">Internship</span></p>
           <ul>
@@ -283,6 +309,7 @@
 
       <div class="tl-item reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/slash-mark.webp" alt="Slash Mark IT Solutions logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Cyber Security Analyst</h3><span class="when">Jan – Feb 2025</span></div>
           <p class="org"><b>Slash Mark IT Solutions</b> · Remote · <span class="emp">Internship</span></p>
           <ul>
@@ -299,6 +326,7 @@
 
       <div class="tl-item reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/shadowfox.webp" alt="ShadowFox logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Cyber Security Analyst</h3><span class="when">Dec 2024</span></div>
           <p class="org"><b>ShadowFox</b> · Remote · <span class="emp">Internship</span></p>
           <ul>
@@ -317,6 +345,7 @@
 
       <div class="tl-item reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/the-red-users.webp" alt="The Red Users logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Cyber Security Analyst</h3><span class="when">Oct – Nov 2024</span></div>
           <p class="org"><b>The Red Users</b> · Remote · <span class="emp">Internship</span></p>
           <ul>
@@ -332,6 +361,7 @@
 
       <div class="tl-item reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/craw.webp" alt="Craw Security logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Pentesting &amp; Network Security Analyst</h3><span class="when">Sep 2024 – Jan 2025</span></div>
           <p class="org"><b>Craw Security</b> · Saket, Delhi · On-site · <span class="emp">Internship</span></p>
           <ul>
@@ -349,6 +379,7 @@
 
       <div class="tl-item reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/cfss.webp" alt="CFSS logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Cyber Security Analyst</h3><span class="when">Jun – Sep 2024</span></div>
           <p class="org"><b>CFSS Cyber &amp; Forensics Security Solutions</b> · Remote · <span class="emp">Internship</span></p>
           <ul>
@@ -372,6 +403,7 @@
 
       <div class="tl-item edu reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/vit.webp" alt="VIT logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Bachelor of Technology (B.Tech), Computer Science</h3><span class="when">Sep 2022 – Oct 2026</span></div>
           <p class="org"><b>Vellore Institute of Technology (VIT)</b> · Education</p>
           <p class="award">🎓 Grade: 8/10 (3.43/4.00)</p>
@@ -381,6 +413,7 @@
       </div>
       <div class="tl-item edu reveal">
         <article class="tl-card">
+          <img class="tl-logo" src="assets/img/experience/logos/bal-bharati.webp" alt="Bal Bharati Public School logo" width="160" height="160" loading="lazy" decoding="async">
           <div class="tl-top"><h3>Senior Secondary Education (CBSE), Science</h3><span class="when">Apr 2013 – Jul 2022</span></div>
           <p class="org"><b>Bal Bharati Public School, Ganga Ram Hospital Marg</b> · Education</p>
           <p class="award">🎓 Grade: 92%</p>
@@ -417,7 +450,7 @@
   <div class="wrap">
     <div class="sec-head reveal">
       <div><p class="eyebrow">05 / certifications</p><h2>Certified</h2></div>
-      <p>100+ certifications across offensive security, defence, cloud, networking and AI, most with a public verification link.</p>
+      <p>Certifications across offensive security, defence, cloud, networking and AI, most with a public verification link.</p>
     </div>
 
     <p class="sub-lbl reveal">// highlighted certifications</p>
@@ -449,6 +482,20 @@
     <p class="sub-lbl reveal">// achievements</p>
     <div class="aw-grid">
       <article class="aw reveal">
+        <div class="aw-top"><span class="aw-big">National Winner</span><span class="when">Oct 2025</span></div>
+        <h3>CloudSEK Student Challenge</h3>
+        <p class="aw-by">CloudSEK · Inaugural edition</p>
+        <p>Won with an interview-based article with a CISO on cybersecurity leadership, enterprise risk management, business resilience and the strategic role of security leaders. Earned an internship at CloudSEK, and the entry was published on CloudSEK's blog.</p>
+        <div class="aw-shots">
+          <a href="https://www.cloudsek.com/ancmt/cloudsek-announces-winner-of-the-student-challenge-talk-to-a-cyber-security-professional" target="_blank" rel="noopener" style="flex:0 1 21rem"><img src="assets/img/cloudsek-logo.webp" alt="CloudSEK logo" width="1070" height="474" loading="lazy"></a>
+        </div>
+        <div class="aw-links">
+          <a class="aw-link" href="https://www.cloudsek.com/ancmt/cloudsek-announces-winner-of-the-student-challenge-talk-to-a-cyber-security-professional" target="_blank" rel="noopener">Winner announcement <svg><use href="#i-ext"/></svg></a>
+          <a class="aw-link" href="https://www.cloudsek.com/student-challenge" target="_blank" rel="noopener">Blog series <svg><use href="#i-ext"/></svg></a>
+        </div>
+      </article>
+
+      <article class="aw reveal">
         <div class="aw-top"><span class="aw-big">Top 1%</span><span class="when">Oct 2026</span></div>
         <h3>Top 1% Global Ranking on TryHackMe</h3>
         <p class="aw-by">TryHackMe · Platinum League</p>
@@ -459,6 +506,9 @@
           <div><b>72</b><span>capability score</span></div>
         </div>
         <p>5 learning paths completed: Jr Penetration Tester, Web Fundamentals, Cyber Security 101, Pre Security and CompTIA Pentest+. Rated a Mid-level Security Professional by TryHackMe.</p>
+        <div class="aw-shots">
+          <a href="assets/img/thm-profile-top1.webp" target="_blank" rel="noopener" style="flex:1"><img src="assets/img/thm-profile-top1.webp" alt="TryHackMe profile of Akshit1 showing Top 1% ranking, Platinum highest league, capability score 72 and a 377-day highest streak" width="1400" height="480" loading="lazy"></a>
+        </div>
         <a class="aw-link" href="https://tryhackme.com/p/Akshit1" target="_blank" rel="noopener">TryHackMe profile <svg><use href="#i-ext"/></svg></a>
       </article>
 
@@ -468,18 +518,11 @@
         <p class="aw-by">EC-Council · Global initiative</p>
         <p>Selected for a fully sponsored <b>C|PENT AI</b> exam attempt under Hackers4Humanity, EC-Council's global call to <b>1,000 of the world's best penetration testers</b> to unlock $1 million in cybersecurity training for underserved communities.</p>
         <p>Every tester who passes earns $1,000 in training and certification credits for nonprofit partners. A score of 90% or more also earns LPT (Master) and a place in the Hacker Halted 2026 Hall of Fame.</p>
-        <div class="aw-links"><a class="aw-link" href="https://www.eccouncil.org/hackers4humanity/" target="_blank" rel="noopener">About the initiative <svg><use href="#i-ext"/></svg></a></div>
-      </article>
-
-      <article class="aw reveal">
-        <div class="aw-top"><span class="aw-big">National Winner</span><span class="when">Oct 2025</span></div>
-        <h3>CloudSEK Student Challenge</h3>
-        <p class="aw-by">CloudSEK · Inaugural edition</p>
-        <p>Won with an interview-based article with a CISO on cybersecurity leadership, enterprise risk management, business resilience and the strategic role of security leaders. Earned an internship at CloudSEK, and the entry was published on CloudSEK's blog.</p>
-        <div class="aw-links">
-          <a class="aw-link" href="https://www.cloudsek.com/ancmt/cloudsek-announces-winner-of-the-student-challenge-talk-to-a-cyber-security-professional" target="_blank" rel="noopener">Winner announcement <svg><use href="#i-ext"/></svg></a>
-          <a class="aw-link" href="https://www.cloudsek.com/student-challenge" target="_blank" rel="noopener">Blog series <svg><use href="#i-ext"/></svg></a>
+        <div class="aw-shots">
+          <a href="assets/img/ec-council-hackers4humanity.webp" target="_blank" rel="noopener" style="flex:1.911"><img src="assets/img/ec-council-hackers4humanity.webp" alt="EC-Council Hackers4Humanity announcement: EC-Council calls on 1,000 of the world's best hackers to unlock $1 million in cyber training for underserved communities" width="1200" height="628" loading="lazy"></a>
+          <a href="assets/img/ec-council-hackers4humanity-poster.webp" target="_blank" rel="noopener" style="flex:0.918"><img src="assets/img/ec-council-hackers4humanity-poster.webp" alt="Hackers4Humanity poster: EC-Council calling 1,000 elite pentesters, a 24-hour challenge and $1M total impact" width="1080" height="1176" loading="lazy"></a>
         </div>
+        <div class="aw-links"><a class="aw-link" href="https://www.eccouncil.org/hackers4humanity/" target="_blank" rel="noopener">About the initiative <svg><use href="#i-ext"/></svg></a></div>
       </article>
 
       <article class="aw reveal">
@@ -487,7 +530,10 @@
         <h3>Rank #1 in TryHackMe's Diamond League</h3>
         <p class="aw-by">TryHackMe · Highest league</p>
         <p>Finished first in the Diamond League, the highest league on the platform, alongside a Top 1% global rank and a full 365-day learning streak.</p>
-        <a class="aw-link" href="https://tryhackme.com/p/Akshit1" target="_blank" rel="noopener">TryHackMe profile <svg><use href="#i-ext"/></svg></a>
+        <div class="aw-shots">
+          <a href="assets/img/thm-diamond-league-rank1.webp" target="_blank" rel="noopener" style="flex:1.607"><img src="assets/img/thm-diamond-league-rank1.webp" alt="TryHackMe Diamond League leaderboard showing Akshit1 in first place with 1110 points" width="1377" height="857" loading="lazy"></a>
+          <a href="assets/img/thm-league-tiers.webp" target="_blank" rel="noopener" style="flex:0.800"><img src="assets/img/thm-league-tiers.webp" alt="TryHackMe league tiers: Bronze, Silver, Gold, Sapphire and Diamond" width="1080" height="1350" loading="lazy"></a>
+        </div>
       </article>
     </div>
 
@@ -547,6 +593,7 @@
           <div class="vol-top"><h3>Cybersecurity Volunteer</h3><span class="when live"><i></i>Jun 2025 – Present</span></div>
           <p class="aw-by">Ministry of Home Affairs (MHA), Government of India</p>
           <p class="vol-desc">Appointed Cyber Volunteer to the <b>National Cyber Crime Reporting Portal (NCCRP)</b>, under the Ministry of Home Affairs.</p>
+          <a class="vol-proof" href="assets/img/nccrp-volunteer-confirmation.webp" target="_blank" rel="noopener"><img src="assets/img/nccrp-volunteer-confirmation.webp" alt="Email from the National Cyber Crime Reporting Portal confirming registration as Cyber Volunteer" width="827" height="305" loading="lazy"><span>NCCRP registration email</span></a>
         </div>
       </article>
       <article class="vol reveal">
@@ -556,6 +603,7 @@
           <p class="aw-by">ISACA · Global Volunteer Pool</p>
           <p class="vol-desc">Selected for ISACA's Global Volunteer Pool, contributing to international initiatives in cybersecurity, privacy, governance and audit. Earned the <b>Global Volunteer Badge</b> for community collaboration and knowledge sharing.</p>
         </div>
+        <img class="vol-badge" src="assets/img/isaca-global-volunteer.webp" alt="ISACA Global Volunteer badge" width="260" height="248" loading="lazy">
       </article>
     </div>
   </div>
@@ -569,25 +617,25 @@
       <p>Hands-on security and coding platforms I use to keep my skills sharp, with live public profiles.</p>
     </div>
     <div class="aw-grid plat-grid">
-      <article class="aw plat reveal">
+      <article class="aw plat logo-bg logo-tryhackme reveal">
         <div class="aw-top"><div><p class="plat-name">TryHackMe</p><div class="aw-big">Top 1%</div></div><span class="plat-badge">Rank 0xD</span></div>
         <h3>Global ranking</h3>
         <div class="aw-stats "><div><b>250+</b><span>rooms solved</span></div><div><b>24K+</b><span>points</span></div><div><b>377</b><span>day streak</span></div><div><b>37+</b><span>badges</span></div></div>
         <a class="aw-link" href="https://tryhackme.com/p/Akshit1" target="_blank" rel="noopener">View profile <svg><use href="#i-ext"/></svg></a>
       </article>
-      <article class="aw plat reveal">
+      <article class="aw plat logo-bg logo-offsec reveal">
         <div class="aw-top"><div><p class="plat-name">OffSec Proving Grounds</p><div class="aw-big">#850</div></div><span class="plat-badge">Level 24</span></div>
         <h3>of 6,440+ on OffSec India</h3>
         <div class="aw-stats "><div><b>42</b><span>labs solved</span></div><div><b>80</b><span>flags captured</span></div><div><b>24</b><span>level</span></div><div><b>2K+</b><span>XP</span></div></div>
         <a class="aw-link" href="https://portal.offsec.com/public-profile/c121affc-1734-491c-b3ba-a89708dd20df" target="_blank" rel="noopener">View profile <svg><use href="#i-ext"/></svg></a>
       </article>
-      <article class="aw plat reveal">
+      <article class="aw plat logo-bg logo-hackthebox reveal">
         <div class="aw-top"><div><p class="plat-name">Hack The Box</p><div class="aw-big">Level 35</div></div><span class="plat-badge">Skilled rank</span></div>
         <h3>Skilled rank on HTB</h3>
         <div class="aw-stats s3"><div><b>35</b><span>level</span></div><div><b>15K+</b><span>XP earned</span></div><div><b>17</b><span>badges</span></div></div>
         <a class="aw-link" href="https://profile.hackthebox.com/profile/019e033a-76c7-7048-87eb-fa34953f2ffb" target="_blank" rel="noopener">View profile <svg><use href="#i-ext"/></svg></a>
       </article>
-      <article class="aw plat reveal">
+      <article class="aw plat logo-bg logo-neetcode reveal">
         <div class="aw-top"><div><p class="plat-name">NeetCode</p><div class="aw-big">Top 11.9%</div></div><span class="plat-badge">Python · DSA</span></div>
         <h3>Python and Data Structures & Algorithms</h3>
         <div class="aw-stats s2"><div><b>71</b><span>problems solved</span></div><div><b>11.9%</b><span>top ranking</span></div></div>
