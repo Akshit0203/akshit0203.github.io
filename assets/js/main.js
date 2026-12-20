@@ -78,6 +78,18 @@
     role.classList.add('ticker');
     role.setAttribute('aria-label', words.join(', '));
     role.innerHTML = `<span class="tk-track" aria-hidden="true"><span class="tk-group">${group()}</span><span class="tk-group">${group()}</span></span>`;
+    /* start the loop so the first title sits just inside the left fade, fully readable on arrival */
+    const track = $('.tk-track', role);
+    const startAtFirst = () => {
+      const gw = $('.tk-group', track).getBoundingClientRect().width;
+      if (!gw) return;
+      const dur = parseFloat(getComputedStyle(track).animationDuration) || 38;
+      const lead = role.getBoundingClientRect().width * 0.16;
+      const shift = ((gw - lead) % gw + gw) % gw;
+      track.style.animationDelay = `${-(shift / gw) * dur}s`;
+    };
+    startAtFirst();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(startAtFirst);
   }
 
   /* ---------- spotlight on cards ---------- */
@@ -305,4 +317,53 @@
     }
     render('all');
   }
+})();
+
+/* cursor light: a soft glow that follows the pointer across the page (desktop only) */
+(function () {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var el = document.createElement('div');
+  el.className = 'cursor-light';
+  el.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(el);
+  var x = innerWidth / 2, y = innerHeight / 3, tx = x, ty = y, raf = 0;
+  function step() {
+    x += (tx - x) * 0.12; y += (ty - y) * 0.12;
+    el.style.transform = 'translate(' + (x - 350) + 'px,' + (y - 350) + 'px)';
+    raf = (Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5) ? requestAnimationFrame(step) : 0;
+  }
+  addEventListener('pointermove', function (e) {
+    tx = e.clientX; ty = e.clientY; el.classList.add('on');
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: true });
+  document.addEventListener('pointerleave', function () { el.classList.remove('on'); });
+})();
+
+/* scroll-linked tint: exposes page scroll progress (0 to 1) as --sp for the background */
+(function () {
+  var root = document.documentElement, ticking = false;
+  function upd() {
+    var max = root.scrollHeight - innerHeight;
+    root.style.setProperty('--sp', max > 0 ? (scrollY / max).toFixed(3) : 0);
+    ticking = false;
+  }
+  addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+
+/* toolbox: collapsed to the first groups, with a show-all toggle */
+(function () {
+  var box = document.getElementById('toolbox'); if (!box) return;
+  var btn = box.querySelector('.tb-more'), txt = box.querySelector('.tb-more-txt');
+  if (!btn) return;
+  var label = txt.textContent;
+  box.classList.add('tb-collapsed');
+  btn.addEventListener('click', function () {
+    var open = box.classList.toggle('tb-collapsed') === false;
+    btn.setAttribute('aria-expanded', open);
+    txt.textContent = open ? 'Show fewer' : label;
+    if (!open) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
 })();
