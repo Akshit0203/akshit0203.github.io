@@ -1,0 +1,85 @@
+/* =========================================================
+   Writeup pages (writeups/*.html) - reading layout
+   ========================================================= */
+.wu-page .topbar .wrap{display:flex;align-items:center;justify-content:space-between}
+.wu-back{font-family:var(--mono);font-size:.8rem;padding:.45rem .9rem;border-radius:8px;color:var(--accent-ink);
+  border:1px solid transparent;background:linear-gradient(#070a0f,#070a0f) padding-box,var(--edge-hot) border-box}
+.wu-back:hover{color:#fff}
+
+.wu-wrap{max-width:1180px;margin:0 auto;padding:120px clamp(1.1rem,4vw,2rem) 80px}
+.wu-head{max-width:860px;margin-bottom:2.5rem}
+.wu-head h1{font-size:clamp(2.4rem,6vw,4rem);line-height:1.02;letter-spacing:-.035em;margin:.2rem 0 1rem;
+  background:linear-gradient(100deg,#fff 10%,var(--accent-ink) 50%,var(--accent) 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wu-meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1.1rem}
+.wu-pill{font-family:var(--mono);font-size:.72rem;padding:.25rem .65rem;border-radius:999px;color:var(--accent-ink);border:1px solid rgba(107,163,255,.35);background:rgba(107,163,255,.08)}
+.wu-date{font-family:var(--mono);font-size:.75rem;color:var(--faint);margin-left:.3rem}
+.wu-path{font-family:var(--mono);font-size:.86rem;line-height:1.9;color:var(--ink);margin-bottom:1rem}
+.wu-path .arr{color:var(--accent);margin:0 .25rem}
+.wu-head .tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.wu-note{margin-top:1rem;font-size:.8rem;color:var(--faint)}
+
+.wu-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:3rem;align-items:start}
+.wu-toc{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;font-size:.82rem;padding-right:.5rem;scrollbar-width:thin}
+.wu-toc>p{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:.8rem}
+.wu-toc ul{list-style:none;margin:0;padding:0}
+.wu-toc li{margin:.15rem 0}
+.wu-toc a{display:block;padding:.3rem .6rem;border-left:1px solid var(--line);color:var(--muted);line-height:1.35}
+.wu-toc a:hover{color:var(--accent-ink);border-left-color:var(--accent)}
+
+/* article typography */
+.wu-body{min-width:0;color:#c9cfe6;font-size:1.24rem;line-height:1.85}
+.wu-body h2{font-size:1.95rem;letter-spacing:-.02em;color:#fff;margin:3rem 0 1rem;padding-top:1.2rem;border-top:1px solid var(--line-soft);scroll-margin-top:90px}
+.wu-body h2:first-child{margin-top:0;border-top:0;padding-top:0}
+.wu-body h3{font-size:1.45rem;color:var(--accent-ink);margin:2rem 0 .7rem;scroll-margin-top:90px}
+.wu-body h4{font-size:1.2rem;color:#fff;margin:1.5rem 0 .5rem}
+.wu-body p,.wu-body ul,.wu-body ol,.wu-body table,.wu-body pre,.wu-body blockquote{margin:0 0 1.1rem}
+.wu-body ul,.wu-body ol{padding-left:1.4rem}
+.wu-body li{margin:.25rem 0}
+.wu-body strong{color:#fff}
+.wu-body a{color:var(--accent-ink);text-decoration:underline;text-decoration-color:rgba(107,163,255,.4);text-underline-offset:3px}
+.wu-body hr{border:0;height:1px;background:var(--line-soft);margin:2rem 0}
+.wu-body code{font-family:var(--mono);font-size:.86em;padding:.12rem .38rem;border-radius:5px;background:rgba(107,163,255,.1);color:var(--accent-ink)}
+.wu-body pre{background:linear-gradient(180deg,rgba(6,10,20,.95),rgba(3,5,10,.97));border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;overflow:auto;font-size:1rem;line-height:1.7;scrollbar-width:thin}
+.wu-body pre code{background:none;padding:0;color:#d7e3ff;font-size:inherit}
+.wu-body blockquote{border-left:3px solid var(--accent);background:rgba(107,163,255,.06);padding:.8rem 1.1rem;border-radius:0 10px 10px 0;color:var(--ink)}
+.wu-body blockquote p:last-child{margin:0}
+.wu-body table{width:100%;border-collapse:collapse;font-size:1.04rem;display:block;overflow-x:auto}
+.wu-body th,.wu-body td{border:1px solid var(--line);padding:.5rem .7rem;text-align:left;vertical-align:top}
+.wu-body th{background:rgba(107,163,255,.08);color:#fff;font-weight:600}
+.wu-body img{display:block;max-width:100%;height:auto;margin:.4rem 0 1.4rem;border-radius:10px;border:1px solid var(--line);box-shadow:0 20px 50px -25px rgba(0,0,0,.9)}
+
+.wu-foot{margin-top:3rem;padding-top:2rem;border-top:1px solid var(--line-soft);display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:center}
+.wu-nav{text-decoration:none;display:inline-block}
+.wu-nav.prev{justify-self:start;text-align:left}
+.wu-nav.next{justify-self:end;text-align:right}
+.wu-nav.all{justify-self:center;font-family:var(--mono);font-size:.8rem;color:var(--muted);transition:color .2s}
+.wu-nav.all:hover{color:var(--accent)}
+.wu-nav span{display:block;font-family:var(--mono);font-size:.72rem;color:var(--faint);margin-bottom:.25rem}
+.wu-nav b{color:var(--ink);font-weight:600;font-size:.95rem;transition:color .2s}
+.wu-nav.prev:hover b,.wu-nav.next:hover b{color:var(--accent)}
+@media (max-width:560px){.wu-foot{grid-template-columns:1fr;text-align:center}.wu-nav.prev,.wu-nav.next,.wu-nav.all{justify-self:center;text-align:center}}
+
+@media (max-width:980px){
+  .wu-grid{grid-template-columns:1fr}
+  .wu-toc{display:none}
+}
+@media (max-width:560px){
+  .wu-wrap{padding-top:96px}
+  .wu-body{font-size:1.12rem}
+  .wu-body pre{font-size:.85rem}
+}
+/* extra writeup meta pills */
+.wu-pill.cat{color:#86c8ff;border-color:rgba(134,200,255,.35);background:rgba(134,200,255,.08)}
+.wu-pill.diff{color:#7ee2a8;border-color:rgba(126,226,168,.35);background:rgba(126,226,168,.08)}
+
+/* header stacks from top to bottom (the home page has cards with the same class name that sit in a row) */
+.wu-wrap .wu-head{display:block}
+/* same sky as the home page, dimmed for reading */
+.wu-page .sky.on{opacity:.6}
+.wu-page .dust{opacity:.55}
+.wu-body pre{border:1px solid transparent;background:linear-gradient(180deg,#0a1120,#060a13) padding-box,var(--edge) border-box}
+.wu-body blockquote{background:linear-gradient(90deg,rgba(92,150,255,.13),rgba(92,150,255,.04))}
+/* phones: the text column never grows past the screen; long code scrolls in its own box, long words wrap */
+@media (max-width:980px){.wu-grid{grid-template-columns:minmax(0,1fr)}}
+.wu-body,.wu-path,.wu-nav{overflow-wrap:anywhere}
+.wu-body pre,.wu-body table{overflow-wrap:normal}
