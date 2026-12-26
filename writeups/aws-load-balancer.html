@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS Load Balancer &amp; Auto Scaling - AWS Lab Writeup · Akshit</title>
+<meta name="description" content="AWS Load Balancer &amp; Auto Scaling - hands-on AWS lab by Akshit: an application load balancer and auto scaling group across two Availability Zones, tested by terminating an instance.">
+<meta name="theme-color" content="#030508">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://akshitsec.com/writeups/aws-load-balancer.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://akshitsec.com/writeups/aws-load-balancer.html">
+<meta property="og:title" content="AWS Load Balancer &amp; Auto Scaling - AWS Lab Writeup · Akshit">
+<meta property="og:description" content="AWS Load Balancer &amp; Auto Scaling - hands-on AWS lab by Akshit: an application load balancer and auto scaling group across two Availability Zones, tested by terminating an instance.">
+<meta property="og:image" content="https://akshitsec.com/assets/img/link-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AWS Load Balancer &amp; Auto Scaling - AWS Lab Writeup · Akshit">
+<meta name="twitter:description" content="AWS Load Balancer &amp; Auto Scaling - hands-on AWS lab by Akshit: an application load balancer and auto scaling group across two Availability Zones, tested by terminating an instance.">
+<meta name="twitter:image" content="https://akshitsec.com/assets/img/link-preview.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236ba3ff'/%3E%3Cpath d='M9 24 16 8l7 16M12 18h8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="../assets/fonts/grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/writeup.css">
+</head>
+<body class="wu-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+
+<header class="topbar scrolled">
+  <div class="wrap">
+    <a class="brand" href="../index.html" aria-label="Akshit - home"><span class="logo">A</span>Akshit</a>
+    <a class="btn-sm wu-back" href="../index.html#writeups">← all writeups</a>
+  </div>
+</header>
+
+<main class="wu-wrap" id="main-content">
+  <header class="wu-head">
+    <p class="eyebrow">AWS Lab · Cloud · ~8 min read</p>
+    <h1>AWS Load Balancer &amp; Auto Scaling</h1>
+    <div class="wu-meta"><span class="wu-pill">Cloud</span></div>
+    <p class="wu-path">VPC across two zones <span class="arr">→</span> target group <span class="arr">→</span> application load balancer <span class="arr">→</span> launch template <span class="arr">→</span> auto scaling group <span class="arr">→</span> self-healing test</p>
+    <div class="tags"><span class="tag">AWS</span><span class="tag">Load Balancer</span><span class="tag">Auto Scaling</span><span class="tag">EC2</span><span class="tag">High Availability</span></div>
+    <p class="wu-note">Built in my own AWS account. Account details are hidden in the screenshots.</p>
+  </header>
+
+  <div class="wu-grid">
+    <aside class="wu-toc" aria-label="Contents"><p>contents</p><div class="toc">
+<ul>
+<li><a href="#1-network-across-two-zones">1. Network across two zones</a></li>
+<li><a href="#2-target-group">2. Target group</a></li>
+<li><a href="#3-application-load-balancer">3. Application load balancer</a></li>
+<li><a href="#4-auto-scaling-group-and-its-template">4. Auto scaling group and its template</a></li>
+<li><a href="#5-configure-the-group">5. Configure the group</a></li>
+<li><a href="#6-break-it-on-purpose">6. Break it on purpose</a></li>
+<li><a href="#7-a-catch-with-health-checks">7. A catch with health checks</a></li>
+<li><a href="#8-what-i-would-tighten">8. What I would tighten</a></li>
+<li><a href="#9-clean-up">9. Clean up</a></li>
+<li><a href="#10-lessons-learned">10. Lessons learned</a></li>
+</ul>
+</div>
+</aside>
+    <article class="wu-body">
+<p><strong>Goal:</strong> run a group of EC2 instances behind one entry point, spread over two Availability Zones, that repairs itself when an instance dies.<br>
+<strong>Region:</strong> <code>ap-south-1</code> (Mumbai).<br>
+<strong>Summary:</strong> I built a VPC with two public subnets, an <strong>application load balancer</strong> with a target group, and an <strong>auto scaling group</strong> that launches instances from a template. Then I terminated an instance on purpose to see how the group reacted.</p>
+<table>
+<thead><tr><th>Piece</th><th>Job</th></tr></thead>
+<tbody>
+<tr><td>Load balancer</td><td>The single address that clients talk to</td></tr>
+<tr><td>Listener</td><td>Waits for requests on a port and decides where they go</td></tr>
+<tr><td>Target group</td><td>The list of instances that can take traffic, with a health check</td></tr>
+<tr><td>Launch template</td><td>The recipe for a new instance</td></tr>
+<tr><td>Auto scaling group</td><td>Keeps the right number of instances running</td></tr>
+</tbody></table>
+<p>A request takes this path:</p>
+<pre><code>client -&gt; load balancer -&gt; listener (HTTP 80) -&gt; target group -&gt; healthy instance
+</code></pre>
+<p>With a single server, one crash takes the whole site down. Here a crash takes away one of several instances, the load balancer stops sending traffic to it, and the auto scaling group starts a new one.</p>
+<hr />
+<h2 id="1-network-across-two-zones">1. Network across two zones</h2>
+<p>The VPC uses <code>12.0.0.0/16</code>.</p>
+<p><img loading="lazy" decoding="async" alt="Create VPC form with the CIDR range 12.0.0.0/16" src="img/aws-load-balancer/01.webp" width="1510" height="755" /></p>
+<p>Then an internet gateway, attached to the VPC.</p>
+<p><img loading="lazy" decoding="async" alt="Creating the internet gateway" src="img/aws-load-balancer/02.webp" width="1776" height="556" /></p>
+<p><img loading="lazy" decoding="async" alt="Attaching the gateway to the VPC" src="img/aws-load-balancer/03.webp" width="1773" height="363" /></p>
+<p>The first subnet is <code>12.0.1.0/24</code> in <code>ap-south-1a</code>.</p>
+<p><img loading="lazy" decoding="async" alt="First subnet in ap-south-1a" src="img/aws-load-balancer/04.webp" width="1530" height="757" /></p>
+<p>The second is <code>12.0.3.0/24</code> in <code>ap-south-1b</code>.</p>
+<p><img loading="lazy" decoding="async" alt="Second subnet in ap-south-1b" src="img/aws-load-balancer/05.webp" width="1530" height="737" /></p>
+<p>The two zones are the point of this design. An <strong>Availability Zone</strong> is one or more separate data centres with their own power and network. An application load balancer needs subnets in at least two of them, and that is also what keeps the service running if one zone fails.</p>
+<p>Both subnets share one route table.</p>
+<p><img loading="lazy" decoding="async" alt="Creating the route table" src="img/aws-load-balancer/06.webp" width="1876" height="677" /></p>
+<p><img loading="lazy" decoding="async" alt="Route table with no subnets linked yet" src="img/aws-load-balancer/07.webp" width="1558" height="635" /></p>
+<p><img loading="lazy" decoding="async" alt="Both public subnets associated with the route table" src="img/aws-load-balancer/08.webp" width="1877" height="468" /></p>
+<p>Its default route goes to the internet gateway, which makes both subnets public.</p>
+<p><img loading="lazy" decoding="async" alt="Default route to the internet gateway" src="img/aws-load-balancer/09.webp" width="1867" height="440" /></p>
+<hr />
+<h2 id="2-target-group">2. Target group</h2>
+<p>A <strong>target group</strong> is the list of places the load balancer can send requests to. There were none yet.</p>
+<p><img loading="lazy" decoding="async" alt="Empty target group list" src="img/aws-load-balancer/10.webp" width="1570" height="333" /></p>
+<p>The target type is <strong>Instances</strong>, which is the one that works together with EC2 Auto Scaling.</p>
+<p><img loading="lazy" decoding="async" alt="Choosing instances as the target type" src="img/aws-load-balancer/11.webp" width="1487" height="715" /></p>
+<table>
+<thead><tr><th>Target type</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>Instances</td><td>EC2 machines</td></tr>
+<tr><td>IP addresses</td><td>Containers, or servers outside AWS</td></tr>
+<tr><td>Lambda function</td><td>Code with no server</td></tr>
+<tr><td>Application Load Balancer</td><td>Placing a network load balancer in front of an application one</td></tr>
+</tbody></table>
+<p>The protocol is HTTP on port 80. This is how the load balancer talks to the instances, not how clients talk to the load balancer.</p>
+<p><img loading="lazy" decoding="async" alt="Target group using HTTP on port 80" src="img/aws-load-balancer/12.webp" width="1475" height="495" /></p>
+<p>I selected my VPC and left the health check on HTTP with the path <code>/</code>.</p>
+<p><img loading="lazy" decoding="async" alt="VPC, protocol version and health check path" src="img/aws-load-balancer/13.webp" width="1487" height="768" /></p>
+<p>The <strong>health check</strong> is how the load balancer finds out which instances work. It requests <code>/</code> from each one at a regular interval and expects a <code>200 OK</code>. An instance that fails several times in a row stops getting traffic.</p>
+<p>I left the group empty. The auto scaling group will register instances here by itself.</p>
+<p><img loading="lazy" decoding="async" alt="Creating the target group with no targets" src="img/aws-load-balancer/14.webp" width="1480" height="735" /></p>
+<hr />
+<h2 id="3-application-load-balancer">3. Application load balancer</h2>
+<p>AWS offers three types:</p>
+<p><img loading="lazy" decoding="async" alt="Comparing the load balancer types" src="img/aws-load-balancer/15.webp" width="1257" height="756" /></p>
+<table>
+<thead><tr><th>Type</th><th>Works with</th><th>Good for</th></tr></thead>
+<tbody>
+<tr><td>Application</td><td>HTTP and HTTPS</td><td>Websites and APIs, routing by path or host name</td></tr>
+<tr><td>Network</td><td>TCP, UDP and TLS</td><td>Very high traffic, fixed IP addresses</td></tr>
+<tr><td>Gateway</td><td>All IP traffic</td><td>Sending traffic through firewalls and inspection tools</td></tr>
+</tbody></table>
+<p>This is web traffic, so I chose <strong>Application</strong>. It is <strong>internet-facing</strong>, which gives it public addresses. An <strong>internal</strong> one would only be reachable from inside the VPC.</p>
+<p><img loading="lazy" decoding="async" alt="Creating the internet-facing load balancer" src="img/aws-load-balancer/16.webp" width="1837" height="753" /></p>
+<p><img loading="lazy" decoding="async" alt="Choosing the VPC for the load balancer" src="img/aws-load-balancer/17.webp" width="1832" height="735" /></p>
+<p>I selected one subnet in each zone.</p>
+<p><img loading="lazy" decoding="async" alt="One subnet selected in each Availability Zone" src="img/aws-load-balancer/18.webp" width="1837" height="380" /></p>
+<p>The form starts with the VPC's <strong>default</strong> security group. That one only allows traffic from itself, so nobody outside would get through.</p>
+<p><img loading="lazy" decoding="async" alt="Default security group selected at first" src="img/aws-load-balancer/19.webp" width="1832" height="722" /></p>
+<p>I created a new one that allows HTTP from anywhere. The console warns about <code>0.0.0.0/0</code>, but for the public entry point of a website it is the intended setting.</p>
+<p><img loading="lazy" decoding="async" alt="Load balancer security group allowing HTTP" src="img/aws-load-balancer/20.webp" width="1837" height="384" /></p>
+<p><img loading="lazy" decoding="async" alt="New security group selected" src="img/aws-load-balancer/21.webp" width="1832" height="763" /></p>
+<p>The <strong>listener</strong> waits on port 80, and its default action forwards everything to my target group. More rules could be added here, for example to send <code>/api</code> to a different group.</p>
+<p><img loading="lazy" decoding="async" alt="Listener forwarding to the target group" src="img/aws-load-balancer/22.webp" width="1837" height="504" /></p>
+<p>The summary shows both zones. It also shows that no AWS WAF is attached.</p>
+<p><img loading="lazy" decoding="async" alt="Reviewing the summary before creating" src="img/aws-load-balancer/23.webp" width="1832" height="730" /></p>
+<p><img loading="lazy" decoding="async" alt="Load balancer created and provisioning" src="img/aws-load-balancer/24.webp" width="1540" height="592" /></p>
+<p>It gets a DNS name, and clients should always use that. The IP addresses behind it can change at any time.</p>
+<hr />
+<h2 id="4-auto-scaling-group-and-its-template">4. Auto scaling group and its template</h2>
+<p>Searching for auto scaling first took me to <strong>AWS Auto Scaling</strong>, which manages scaling plans for several services. The page I needed is <strong>EC2 &gt; Auto Scaling Groups</strong>.</p>
+<p><img loading="lazy" decoding="async" alt="AWS Auto Scaling landing page" src="img/aws-load-balancer/25.webp" width="1295" height="760" /></p>
+<p>I named the group. It cannot continue without a launch template, so I followed the link to create one.</p>
+<p><img loading="lazy" decoding="async" alt="Naming the auto scaling group" src="img/aws-load-balancer/26.webp" width="1800" height="720" /></p>
+<p>A <strong>launch template</strong> is a saved answer to every question on the launch page. The option for Auto Scaling guidance hides or flags the settings that do not work with a group.</p>
+<p><img loading="lazy" decoding="async" alt="Naming the launch template" src="img/aws-load-balancer/27.webp" width="1540" height="755" /></p>
+<p>The image is Ubuntu 24.04.</p>
+<p><img loading="lazy" decoding="async" alt="Choosing the Ubuntu 24.04 image" src="img/aws-load-balancer/28.webp" width="1543" height="747" /></p>
+<p>The type is <code>t3.small</code>, with 2 vCPUs and 2 GB of memory.</p>
+<p><img loading="lazy" decoding="async" alt="Choosing the t3.small instance type" src="img/aws-load-balancer/29.webp" width="1540" height="740" /></p>
+<p>Then the key pair. The subnet is left out on purpose, because the group decides where each instance goes.</p>
+<p><img loading="lazy" decoding="async" alt="Key pair in the launch template" src="img/aws-load-balancer/30.webp" width="1540" height="765" /></p>
+<p>The instances need a security group of their own, so I created one in a second tab.</p>
+<p><img loading="lazy" decoding="async" alt="Creating the security group for the instances" src="img/aws-load-balancer/31.webp" width="1858" height="747" /></p>
+<p>It allows HTTP and SSH from anywhere:</p>
+<p><img loading="lazy" decoding="async" alt="Instance security group allowing HTTP and SSH" src="img/aws-load-balancer/32.webp" width="1862" height="403" /></p>
+<p>Back in the template I selected it and enabled <strong>Auto-assign public IP</strong>.</p>
+<p><img loading="lazy" decoding="async" alt="Security group and public IP settings in the template" src="img/aws-load-balancer/33.webp" width="1540" height="766" /></p>
+<hr />
+<h2 id="5-configure-the-group">5. Configure the group</h2>
+<p>With the template saved, I selected it in the group.</p>
+<p><img loading="lazy" decoding="async" alt="Selecting the launch template" src="img/aws-load-balancer/34.webp" width="1427" height="598" /></p>
+<p>Templates have versions. To change something, I would save a new version and let the group replace its instances step by step, which is called an instance refresh.</p>
+<p>The group launches into both subnets. <strong>Balanced best effort</strong> keeps the number of instances even between the zones, but still launches in the other one if a zone has a problem.</p>
+<p><img loading="lazy" decoding="async" alt="Both subnets selected for the group" src="img/aws-load-balancer/35.webp" width="1422" height="573" /></p>
+<p>Then I attached it to the existing target group. This is the link that puts new instances behind the load balancer with no manual step.</p>
+<p><img loading="lazy" decoding="async" alt="Attaching the group to the load balancer target group" src="img/aws-load-balancer/36.webp" width="1427" height="715" /></p>
+<p>VPC Lattice is a separate service for connecting applications to each other, and it is not needed here.</p>
+<p><img loading="lazy" decoding="async" alt="No VPC Lattice service" src="img/aws-load-balancer/37.webp" width="1430" height="726" /></p>
+<p>I turned on <strong>Elastic Load Balancing health checks</strong>. Without them, the group only notices when a machine is down. With them, it also reacts when the machine is up but the application does not answer.</p>
+<p><img loading="lazy" decoding="async" alt="Load balancer health checks turned on with a 20 second grace period" src="img/aws-load-balancer/38.webp" width="1427" height="623" /></p>
+<p>The size is 2 desired, 1 minimum and 3 maximum.</p>
+<p><img loading="lazy" decoding="async" alt="Desired capacity 2, minimum 1, maximum 3" src="img/aws-load-balancer/39.webp" width="1422" height="690" /></p>
+<table>
+<thead><tr><th>Setting</th><th>Value</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Minimum</td><td>1</td><td>Never fewer than this</td></tr>
+<tr><td>Desired</td><td>2</td><td>What the group tries to keep right now</td></tr>
+<tr><td>Maximum</td><td>3</td><td>Never more than this, which also limits the cost</td></tr>
+</tbody></table>
+<p><img loading="lazy" decoding="async" alt="No scaling policy selected" src="img/aws-load-balancer/40.webp" width="1434" height="763" /></p>
+<blockquote>
+<p>I chose <strong>No scaling policies</strong>, so this group does not grow with load. It keeps the count at the desired number. To scale on demand it needs a policy, such as target tracking on average CPU.</p>
+</blockquote>
+<p>I left notifications and tags empty and created the group.</p>
+<p><img loading="lazy" decoding="async" alt="Final review of the auto scaling group" src="img/aws-load-balancer/41.webp" width="1434" height="730" /></p>
+<hr />
+<h2 id="6-break-it-on-purpose">6. Break it on purpose</h2>
+<p>The instances came up without me launching any of them. Three were running when I looked, in both zones.</p>
+<p><img loading="lazy" decoding="async" alt="Three instances running across two Availability Zones" src="img/aws-load-balancer/42.webp" width="1540" height="336" /></p>
+<p>I terminated one by hand, to stand in for a server that crashes:</p>
+<p><img loading="lazy" decoding="async" alt="Terminating one of the instances" src="img/aws-load-balancer/43.webp" width="1535" height="364" /></p>
+<p>The group's <strong>Instance management</strong> tab shows it noticed. The terminated instance is marked <strong>Unhealthy</strong> and <strong>Terminating</strong>, while two others are <strong>Healthy</strong> and <strong>InService</strong>, so the group still had the 2 it was asked to keep.</p>
+<p><img loading="lazy" decoding="async" alt="One unhealthy instance terminating and two healthy instances in service" src="img/aws-load-balancer/44.webp" width="1513" height="390" /></p>
+<p>Those two sit in different zones, <code>aps1-az1</code> and <code>aps1-az3</code>, so the service would also survive losing a whole zone.</p>
+<blockquote>
+<p>Three instances with a desired capacity of 2 is worth a second look. The <strong>Activity</strong> tab is where to check, because it records the reason for every launch and termination.</p>
+</blockquote>
+<hr />
+<h2 id="7-a-catch-with-health-checks">7. A catch with health checks</h2>
+<p>The template launches plain Ubuntu, and nothing in it installs a web server. The health check asks for <code>/</code> on port 80, so with no service there it is expected to fail, and with load balancer health checks on, the group would keep replacing instances that are otherwise fine. The 20 second grace period makes that worse, as it is hardly enough time to boot.</p>
+<p>Installing a web server through <strong>user data</strong> in the launch template solves it. This script runs once, on the first boot:</p>
+<pre><code>#!/bin/bash
+apt update
+apt install -y nginx
+echo "Hello from $(hostname)" &gt; /var/www/html/index.html
+systemctl enable --now nginx
+</code></pre>
+<p>Together with a longer grace period, such as 300 seconds, new instances get time to start before they are judged. Printing the host name also makes the load balancing visible, since refreshing the page should show different names.</p>
+<p>When a target is unhealthy, this is the order I would check:</p>
+<ul>
+<li>Is the web server running, and does <code>curl localhost</code> work on the instance?</li>
+<li>Does the instance's security group allow port 80 from the load balancer?</li>
+<li>Does the health check path exist and return <code>200</code>?</li>
+<li>Is the grace period long enough for the application to start?</li>
+</ul>
+<hr />
+<h2 id="8-what-i-would-tighten">8. What I would tighten</h2>
+<ul>
+<li><strong>Close the side door.</strong> The instances accept HTTP from anywhere and have public IPs, so the load balancer can be bypassed, along with any protection placed on it. Their rule should allow only the load balancer's security group as the source.</li>
+<li><strong>Private subnets for the instances.</strong> Only the load balancer needs to be public.</li>
+<li><strong>No open SSH.</strong> Port 22 from <code>0.0.0.0/0</code> on every instance is not needed. Session Manager covers it.</li>
+<li><strong>HTTPS.</strong> Add a listener on 443 with a certificate and redirect port 80 to it. Right now everything travels unencrypted.</li>
+<li><strong>AWS WAF and access logs.</strong> WAF filters common web attacks before they reach the instances, and access logs record who asked for what.</li>
+<li><strong>A private address range.</strong> <code>12.0.0.0/16</code> is public address space. <code>10.0.0.0/16</code> is the better choice.</li>
+</ul>
+<hr />
+<h2 id="9-clean-up">9. Clean up</h2>
+<p>The auto scaling group has to go first. If I terminate the instances while it exists, it replaces them.</p>
+<ul>
+<li>Delete the auto scaling group, which also terminates its instances.</li>
+<li>Delete the load balancer, then the target group.</li>
+<li>Delete the launch template and both security groups.</li>
+<li>Delete the subnets and the route table, detach and delete the internet gateway, then delete the VPC.</li>
+</ul>
+<p>The load balancer is charged by the hour even with no traffic, so it should not be forgotten.</p>
+<hr />
+<h2 id="10-lessons-learned">10. Lessons learned</h2>
+<ul>
+<li><strong>Treat instances as replaceable.</strong> The template is what matters, not any single machine.</li>
+<li><strong>Self-healing and scaling are different things.</strong> This group had the first, and needs a policy for the second.</li>
+<li><strong>A health check is only as good as what it checks.</strong> It has to match what the instance really runs.</li>
+<li><strong>Two zones are the minimum for high availability.</strong> Two instances in one zone would fail together.</li>
+<li><strong>Everything behind the load balancer should only be reachable through it.</strong></li>
+</ul>
+    </article>
+  </div>
+
+  <footer class="wu-foot"><a class="wu-nav prev" href="aws-iam-role.html"><span>&larr; Previous</span><b>AWS IAM Roles</b></a><a class="wu-nav all" href="../index.html#writeups">All writeups</a><span></span></footer>
+</main>
+<script src="../assets/js/sky.js" defer></script>
+<script data-goatcounter="https://akshit.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
