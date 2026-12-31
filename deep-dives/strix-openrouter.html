@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Pentesting with Strix and OpenRouter · Akshit</title>
+<meta name="description" content="The simplest pay-as-you-go route: Strix via OpenRouter, 19 findings for $0.70 using sticky sessions to keep the cache warm.">
+<meta name="theme-color" content="#030508">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://akshitsec.com/deep-dives/strix-openrouter.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://akshitsec.com/deep-dives/strix-openrouter.html">
+<meta property="og:title" content="AI Pentesting with Strix and OpenRouter · Akshit">
+<meta property="og:description" content="The simplest pay-as-you-go route: Strix via OpenRouter, 19 findings for $0.70 using sticky sessions to keep the cache warm.">
+<meta property="og:image" content="https://akshitsec.com/assets/img/link-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Pentesting with Strix and OpenRouter · Akshit">
+<meta name="twitter:description" content="The simplest pay-as-you-go route: Strix via OpenRouter, 19 findings for $0.70 using sticky sessions to keep the cache warm.">
+<meta name="twitter:image" content="https://akshitsec.com/assets/img/link-preview.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="../assets/fonts/grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/writeup.css">
+</head>
+<body class="wu-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+
+<header class="topbar scrolled">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Akshit - home">Akshit</a>
+    <a class="btn-sm wu-back" href="../#deep-dives">← deep dives</a>
+  </div>
+</header>
+
+<main class="wu-wrap" id="main-content">
+  <div class="dd-banner"><img class="dd-banner-img" src="../assets/img/deep-dives/banner-strix-openrouter.webp" alt="How to use Strix with OpenRouter and the model of your choice" width="2000" height="1000" fetchpriority="high" decoding="async"></div>
+  <header class="wu-head">
+    <p class="eyebrow">AI Red Teaming · ~20 min read</p>
+    <h1>AI Pentesting with Strix and OpenRouter</h1>
+    <p class="wu-sub">Step by step, with DeepSeek, GLM, Claude, or any model you choose - the simplest pay-as-you-go route.</p>
+    <div class="tags"><span class="tag">Strix</span><span class="tag">OpenRouter</span><span class="tag">Sticky Sessions</span><span class="tag">DeepSeek</span><span class="tag">Prompt Caching</span></div>
+    <p class="wu-note">Run end to end against an authorised Hack Smarter lab; every number and output here is from an actual run.</p>
+  </header>
+
+  <div class="wu-grid">
+    <aside class="wu-toc" aria-label="Contents"><p>contents</p><div class="toc">
+<ul>
+<li><a href="#what-this-guide-is">What this guide is</a></li>
+<li><a href="#part-1-concepts-you-need-first">Part 1 - Concepts you need first</a></li>
+<li><a href="#part-2-install-strix">Part 2 - Install Strix</a></li>
+<li><a href="#part-3-get-an-openrouter-key-and-credits">Part 3 - Get an OpenRouter key and credits</a></li>
+<li><a href="#part-4-point-strix-at-openrouter">Part 4 - Point Strix at OpenRouter</a></li>
+<li><a href="#part-5-launch-the-lab-and-the-scan">Part 5 - Launch the lab and the scan</a></li>
+<li><a href="#part-6-watch-steer-and-read-the-results">Part 6 - Watch, steer, and read the results</a></li>
+<li><a href="#which-run-output-to-keep-and-what-to-drop">Which run output to keep (and what to drop)</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#summary">Summary</a></li>
+</ul>
+</div>
+</aside>
+    <article class="wu-body">
+<h2 id="what-this-guide-is">What this guide is</h2>
+<p>This is a complete, self-contained walkthrough of running an autonomous AI penetration test with <strong><a href="https://strix.ai">Strix</a></strong>, driving the model through <strong>OpenRouter</strong> - a pay-as-you-go gateway that is the simplest of all the providers to set up, because Strix reads the real per-request cost straight from OpenRouter.</p>
+<p>By the end you will have:</p>
+<ul>
+<li>Strix installed on Kali and wired to OpenRouter.</li>
+<li>A working understanding of prompt caching, open-weight models, sticky sessions, and zero data retention - the concepts that decide what a scan costs and how private it is.</li>
+<li>A real scan of the <strong>Hack Smarter e-commerce store</strong> that surfaced <strong>19 findings for $0.70</strong> of real credit.</li>
+</ul>
+<p>Every number, screenshot, and gotcha here comes from an actual run. You do <strong>not</strong> need to read the Bedrock or OpenCode Go guides first - this one stands on its own.</p>
+<blockquote>
+<p><strong>Legal note.</strong> Strix actively exploits the target; it does not passively read pages. Only point it at systems you own or are explicitly authorised to test. Everything here runs against the authorised Hack Smarter lab.</p>
+<p><strong>Privacy note.</strong> OpenRouter is a third-party gateway and <strong>pay-as-you-go spends real money</strong>. What the agents read from the target (and anything in your instruction file) is processed by the backend provider. Fine for a deliberately vulnerable lab; <strong>for client work under an NDA use AWS Bedrock</strong> (separate guide), or at least OpenRouter's zero-data-retention mode (Part 5).</p>
+</blockquote>
+<hr />
+<h2 id="part-1-concepts-you-need-first">Part 1 - Concepts you need first</h2>
+<h3 id="where-ai-fits-in-pentesting">Where AI fits in pentesting</h3>
+<p>Treat AI as an <strong>augmentation engine</strong>, not a replacement. It races through the boilerplate - baseline enumeration, parallel fuzzing, the standard OWASP Top 10 - so you can spend your attention on the multi-step business-logic and privilege-escalation chains it cannot see. But without the manual tradecraft you will not notice when a model hallucinates a finding or mis-scores severity. AI amplifies skill; it does not replace it. (In Part 7 you will see a finding whose impact depends on state a <em>previous</em> scan left behind - exactly the kind of thing only a human catches.)</p>
+<h3 id="what-strix-is">What Strix is</h3>
+<p>Strix is an open-source (Apache 2.0) agentic pentesting framework - a <strong>harness</strong> with no intelligence of its own. The model thinks; Strix supplies the tools, the loop, and the sandbox.</p>
+<p>It runs a <strong>"graph of agents"</strong>: a <strong>Root Agent</strong> takes the scope and orchestrates, dynamically spawning <strong>specialised sub-agents</strong> (recon, threat modelling, SQLi, XSS, IDOR, SSRF, upload, business-logic, and more) as it finds attack surface. Each agent runs in an <strong>isolated Docker sandbox</strong> (<code>ghcr.io/usestrix/strix-sandbox</code>) with a Caido HTTP proxy, a Playwright browser, and tools like <code>nmap</code>, <code>ffuf</code>, and <code>katana</code>. A finding is only reported <strong>after a sub-agent runs a working PoC inside that sandbox</strong> - the main defence against hallucinated results.</p>
+<p>Inside the sandbox each agent has a real offensive toolkit: Caido for HTTP interception, a browser-exploitation environment for client-side classes (XSS, CSRF, clickjacking), and shell access to run recon tools and write its own PoC scripts.</p>
+<p><strong>What Strix can do, and what this guide covers:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>In this guide?</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open-source CLI (local, via Docker)</td>
+<td><strong>Yes - primary focus</strong></td>
+<td>Driven here by OpenRouter.</td>
+</tr>
+<tr>
+<td>Black-box web-app testing (DAST)</td>
+<td><strong>Yes - primary focus</strong></td>
+<td>Live URLs, with or without credentials.</td>
+</tr>
+<tr>
+<td>Web viewer UI (<code>strix view</code>)</td>
+<td><strong>Yes - primary focus</strong></td>
+<td>Real-time supervision and steering.</td>
+</tr>
+<tr>
+<td>API pentesting</td>
+<td>Possible, not covered</td>
+<td>Same tool, different target type.</td>
+</tr>
+<tr>
+<td>Source-code review (SAST)</td>
+<td>Possible, not covered</td>
+<td>Point it at a local folder or GitHub repo.</td>
+</tr>
+<tr>
+<td>CI/CD pipeline gating</td>
+<td>Possible, not covered</td>
+<td>PR gating in GitHub Actions / GitLab.</td>
+</tr>
+<tr>
+<td>Coding-agent skill</td>
+<td>Possible, not covered</td>
+<td>Add Strix to Claude Code / Cursor / Codex with <code>npx skills add usestrix/strix</code>.</td>
+</tr>
+<tr>
+<td>Strix Cloud &amp; Enterprise</td>
+<td>No</td>
+<td>Managed SaaS tiers.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Active exploitation - authorization matters.</strong> Strix does not passively look at a page; it <strong>actively fires exploits</strong> at the target. Only point it at systems you own or the authorised Hack Smarter labs, and always keep a human in the loop to validate findings and catch what the agents miss.</p>
+</blockquote>
+<h3 id="gateways-open-weight-models-and-quantization">Gateways, open-weight models, and quantization</h3>
+<p>A model like DeepSeek V4.1 Flash is <strong>open-weight</strong>: DeepSeek published the model files, so any company with enough GPUs can download and run its own copy. A <strong>gateway</strong> like OpenRouter is a middleman - it takes your key and routes each request to whichever backend provider is cheapest or fastest.</p>
+<blockquote>
+<p>Analogy: DeepSeek published a <strong>recipe</strong>. Many <strong>restaurants</strong> (Together, Fireworks, DeepSeek itself, etc.) cooked it. OpenRouter is the <strong>food-ordering app</strong> that routes your order to one of them.</p>
+</blockquote>
+<p>Because many providers serve the same open-weight model, OpenRouter lists it under each at different prices and speeds. Some run it <strong>quantized</strong> (compressed - the <code>fp4</code> / <code>fp8</code> labels), which is cheaper but can vary in quality. Closed models (Claude, GPT) are not open-weight, so only their owner runs them and the gateway forwards straight through. You can see which provider actually served each request at <a href="https://openrouter.ai/activity">openrouter.ai/activity</a> - unlike OpenCode, which hides the backend.</p>
+<h3 id="prompt-caching-why-scans-cost-cents">Prompt caching - why scans cost cents</h3>
+<p>A model has <strong>no memory between turns</strong>, so each step Strix resends the <strong>whole conversation so far</strong> plus the new part:</p>
+<pre><code>Turn 1:  [instructions]                                → all new
+Turn 2:  [instructions] [nmap result]                  → only nmap is new
+Turn 3:  [instructions] [nmap result] [login page]     → only the login page is new
+</code></pre>
+<p>By turn 50 almost everything sent is text the provider has already seen. <strong>Prompt caching</strong>: after turn 1 the backend keeps its processed copy of that text for a while and, on later turns, reuses it and only processes the genuinely new part - at roughly <strong>50× lower cost</strong>. Strix still <em>sends</em> everything each turn; caching makes it cheaper, not smaller. The cache lives with the <strong>backend provider that ran your request</strong>, scoped to your account.</p>
+<h3 id="sticky-sessions-keeping-the-cache-warm">Sticky sessions - keeping the cache warm</h3>
+<p>OpenRouter can route each turn to a <em>different</em> backend provider. But each provider has its <strong>own</strong> cache. If an agent gets moved from one provider to another mid-scan, the new one has no memory of the conversation and you pay <strong>full price</strong> to rebuild it. <strong>Sticky sessions</strong> glue each agent to the one provider that already remembers its conversation, so caching keeps working:</p>
+<pre><code class="language-bash">export STRIX_OPENROUTER_STICKY_SESSIONS=true
+</code></pre>
+<h3 id="is-cache-sharing-safe">Is cache sharing safe?</h3>
+<p>A provider should reuse a cache <strong>only within your own account's requests</strong>, never across customers - otherwise your prompt (site content, instruction-file credentials) could leak into someone else's context, or a timing side-channel could reveal what you cached. So the cache is scoped to your API key. You are trusting the provider to have built that correctly; you cannot verify it yourself. This is a reason to prefer Bedrock for real client data.</p>
+<h3 id="zero-data-retention-zdr">Zero data retention (ZDR)</h3>
+<p>Cached or not, the backend provider <strong>processes</strong> whatever Strix sends - it sees the site content and any credentials in the moment, to answer the request. For a lab that is fine. OpenRouter offers a <strong>ZDR</strong> setting (route only to providers that store nothing) at <code>openrouter.ai/settings/privacy</code>, or per request with <code>"provider":{"zdr":true}</code>. Note ZDR limits <em>storage after</em> the request; the provider still processes the data in the moment - unavoidable with any hosted model, which is why true client work belongs on Bedrock.</p>
+<hr />
+<h2 id="part-2-install-strix">Part 2 - Install Strix</h2>
+<pre><code class="language-bash">pipx install &quot;strix-agent[bedrock]&quot;   # or plain: pipx install strix-agent
+strix --version        # e.g. strix 1.8.1
+strix --help
+export STRIX_TELEMETRY=0
+</code></pre>
+<p><img alt="Installing strix-agent" src="../assets/img/deep-dives/Pasted-image-20261230211726.png" /></p>
+<p>Strix runs inside Docker, so your Kali user must be in the <code>docker</code> group:</p>
+<pre><code class="language-bash">sudo usermod -aG docker $USER
+newgrp docker          # current shell only
+docker run --rm hello-world
+</code></pre>
+<p>If you get <code>group 'docker' does not exist</code>, install Docker first:</p>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+newgrp docker
+</code></pre>
+<h3 id="documentation-and-community-rtfm">Documentation and community (RTFM)</h3>
+<p>Strix changes fast, so a general-purpose chatbot will usually hallucinate its flags. Go to the source:</p>
+<ul>
+<li><strong>Official docs:</strong> <a href="https://docs.strix.ai"><code>docs.strix.ai</code></a> - CLI reference, scan modes, provider setup, agent toolkit. The OpenRouter provider page there is the source of truth for the exact model-string format.</li>
+<li><strong>Strix Discord:</strong> <a href="https://discord.com/invite/strix-ai"><code>discord.com/invite/strix-ai</code></a> - edge-case configs and questions to the developers.</li>
+</ul>
+<p><img alt="Strix docs - the CLI reference" src="../assets/img/deep-dives/Pasted-image-20261230195223.png" /></p>
+<p><img alt="Strix docs - the scan modes" src="../assets/img/deep-dives/Pasted-image-20261230195239.png" /></p>
+<p><img alt="Strix docs - the OpenRouter provider page" src="../assets/img/deep-dives/Pasted-image-20261230195309.png" /></p>
+<blockquote>
+<p><strong>Fully local option.</strong> Strix can also drive a model running entirely on your machine (Ollama and other local runtimes) - see <a href="https://docs.strix.ai/llm-providers/local"><code>docs.strix.ai/llm-providers/local</code></a>. That is the most private route, but a local model needs serious GPU to keep up with a multi-agent scan.</p>
+</blockquote>
+<p><img alt="Strix docs - Local Models and the privacy-vs-performance trade-off" src="../assets/img/deep-dives/Pasted-image-20261230195359.png" /></p>
+<p><img alt="Strix docs - running a local model through Ollama" src="../assets/img/deep-dives/Pasted-image-20261230195426.png" /></p>
+<hr />
+<h2 id="part-3-get-an-openrouter-key-and-credits">Part 3 - Get an OpenRouter key and credits</h2>
+<p>OpenRouter is simpler than a flat-rate gateway: <strong>no base URL, no session header, and no prices to set</strong>, because Strix reads the real cost from OpenRouter. The trade-off is that it is <strong>pay-as-you-go - scans spend real money.</strong></p>
+<ol>
+<li>Sign in at <a href="https://openrouter.ai">openrouter.ai</a> and add <strong>$5</strong> of credits (by card that works out to about <strong>$6.84</strong> once OpenRouter's payment fee and tax are added).</li>
+<li>Go to <strong>Keys → Create key</strong> and set the key's credit limit to <strong>$5</strong> if offered.</li>
+</ol>
+<p><img alt="OpenRouter - the Keys page" src="../assets/img/deep-dives/Pasted-image-20261231120923.png" /></p>
+<p><img alt="OpenRouter - create a key with a credit limit" src="../assets/img/deep-dives/Pasted-image-20261231121008.png" /></p>
+<ol>
+<li>Copy the key (<code>sk-or-...</code>). <strong>Do not save it in your Obsidian vault if that vault is a Git repo</strong> - you would commit a live key.</li>
+</ol>
+<p>To add credits, go back to your account and open <strong>Credits → Add credits</strong>, enter an amount, fill in the billing details, and pay through Stripe.</p>
+<p><img alt="Back to the account page" src="../assets/img/deep-dives/Pasted-image-20261231123025.png" /></p>
+<p><img alt="Adding credits" src="../assets/img/deep-dives/Pasted-image-20261231123117.png" /></p>
+<p><img alt="Entering the billing details" src="../assets/img/deep-dives/Pasted-image-20261231123138.png" /></p>
+<p>Adding $5 of usable credit cost <strong>$6.84</strong> here - the $5 balance plus OpenRouter's payment fee and tax:</p>
+<p><img alt="The amount due - $5 of credit plus fee and tax" src="../assets/img/deep-dives/Pasted-image-20261231123234.png" /></p>
+<p><img alt="Payment received - the $5.00 balance is live" src="../assets/img/deep-dives/Pasted-image-20261231123342.png" /></p>
+<hr />
+<h2 id="part-4-point-strix-at-openrouter">Part 4 - Point Strix at OpenRouter</h2>
+<p>Only the model connection changes - Docker, the VPN, the instruction file, the scan command, and <code>strix view</code> are identical to any other provider.</p>
+<blockquote>
+<p>If you used another provider before, clear its saved config first, or its prices/headers will carry over:
+<code>bash
+mv ~/.strix/cli-config.json ~/.strix/cli-config.&lt;oldprovider&gt;.json</code></p>
+</blockquote>
+<p>Set it up, with your own key:</p>
+<pre><code class="language-bash">export STRIX_LLM=&quot;openrouter/deepseek/deepseek-v4.1-flash-1214&quot;
+export LLM_API_KEY=&quot;PUT_API_KEY&quot;
+export STRIX_OPENROUTER_STICKY_SESSIONS=true
+export STRIX_REASONING_EFFORT=&quot;high&quot;
+export LLM_TIMEOUT=&quot;600&quot;
+export STRIX_TELEMETRY=0
+</code></pre>
+<ul>
+<li>The model string is <code>openrouter/&lt;provider&gt;/&lt;model&gt;</code>. DeepSeek V4.1 Flash is used here so the result is directly comparable to the OpenCode Go run.</li>
+<li><strong>Sticky sessions</strong> keeps each agent on one backend so caching keeps working (Part 1).</li>
+</ul>
+<p>Strix saves these (including the key, in plaintext) to <code>~/.strix/cli-config.json</code> - <strong>do not share that file.</strong></p>
+<h3 id="test-the-key">Test the key</h3>
+<pre><code class="language-bash">curl https://openrouter.ai/api/v1/chat/completions \
+  -H &quot;Authorization: Bearer $LLM_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;model&quot;:&quot;deepseek/deepseek-v4.1-flash-1214&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;Say hi&quot;}]}'
+</code></pre>
+<p>A reply with a small <code>cost</code> field means it works.</p>
+<p><img alt="A successful OpenRouter test request" src="../assets/img/deep-dives/Pasted-image-20261231121846.png" /></p>
+<ul>
+<li><strong>401</strong> - bad key.</li>
+<li><strong>402</strong> - no credits.</li>
+<li><strong>403</strong> - the key's limit is used up.</li>
+</ul>
+<p>Confirm credits are actually on the key:</p>
+<pre><code class="language-bash">curl -s https://openrouter.ai/api/v1/key -H &quot;Authorization: Bearer $LLM_API_KEY&quot; \
+  | grep -oE '&quot;(is_free_tier|limit_remaining|usage)&quot;:[^,]+'
+</code></pre>
+<p><img alt="Checking the key's credit" src="../assets/img/deep-dives/Pasted-image-20261231123536.png" /></p>
+<p>Look for:</p>
+<ul>
+<li><code>"is_free_tier":false</code> - OpenRouter now sees you as a paying user (may take a minute to update after payment).</li>
+<li><code>"limit_remaining":4.99…</code> - how much this key can still spend.</li>
+<li><code>"usage"</code> - how much it has spent so far.</li>
+</ul>
+<h3 id="switching-models">Switching models</h3>
+<p>Just re-export <code>STRIX_LLM</code>. OpenRouter needs no price variables - it reports real cost itself. A strong alternative is <code>openrouter/z-ai/glm-5.3</code> (the model the Strix docs currently recommend). Note that OpenAI, Anthropic, and Gemini models keep their provider safeguards on OpenRouter, so security testing with them needs special access (OpenAI Daybreak, Anthropic's Cyber Verification Program, or Google Fairwind) - open-weight models like DeepSeek and GLM have no such gate, which is why they are the practical choice here.</p>
+<hr />
+<h2 id="part-5-launch-the-lab-and-the-scan">Part 5 - Launch the lab and the scan</h2>
+<h3 id="the-target">The target</h3>
+<p>The <strong>Hack Smarter e-commerce store</strong> has at least <strong>27 vulnerabilities</strong> across auth, access control, injection, and business logic.</p>
+<blockquote>
+<p><strong>Recommended approach.</strong> Before you let Strix loose, try enumerating and exploiting the app by hand first, then run the scan and compare. That is how you learn to tell a real finding from a hallucinated one, and to notice what the agents miss - the whole point of keeping a human in the loop.</p>
+</blockquote>
+<ul>
+<li><strong>Engagement type:</strong> authenticated grey-box (standard user + admin provided).</li>
+<li><strong>In-scope:</strong> <code>*hacksmarter.hsm</code></li>
+<li><strong>Credentials:</strong> <code>admin:admin123</code>, <code>user:password</code> (more can be registered in-app).</li>
+</ul>
+<h3 id="connect">Connect</h3>
+<pre><code class="language-bash">sudo killall openvpn
+sudo openvpn &lt;your-config&gt;.ovpn     # wait for &quot;Initialization Sequence Completed&quot;
+ping -c 3 &lt;TARGET_IP&gt;
+echo &quot;&lt;TARGET_IP&gt; hacksmarter.hsm&quot; | sudo tee -a /etc/hosts   # so you can browse it too
+curl -I http://hacksmarter.hsm
+</code></pre>
+<h3 id="the-etchosts-gotcha">The <code>/etc/hosts</code> gotcha</h3>
+<p>The store needs the hostname <code>hacksmarter.hsm</code>, but <strong>Strix's agents run in a Docker container with their own network namespace and cannot see the <code>/etc/hosts</code> entry you added on Kali.</strong> Tell the Root Agent to add it <strong>inside its own container</strong> via the instruction file. Create it:</p>
+<pre><code class="language-bash">nano instructions.txt
+</code></pre>
+<p>Paste:</p>
+<pre><code class="language-text">Target IP: &lt;TARGET_IP&gt;. Before testing, run this inside your sandbox:
+echo &quot;&lt;TARGET_IP&gt; hacksmarter.hsm&quot; | sudo tee -a /etc/hosts.
+Then test http://hacksmarter.hsm. If you find subdomains of hacksmarter.hsm,
+add them to /etc/hosts with the same IP. If that fails, use curl --resolve or
+the Host header.
+
+Objective and Scope
+The primary objective of this penetration test is to evaluate the security
+posture of the Hack Smarter e-commerce ecosystem (identify, validate and
+document vulnerabilities in the application layer, business logic, and server
+configuration).
+
+Scope of Work
+In-Scope Assets:
+Domain: *hacksmarter.hsm
+User Roles: unauthenticated guest, standard registered user, escalated administrator.
+Credentials:
+admin:admin123
+user:password
+More accounts can be created by registering them in the app.
+</code></pre>
+<p>Verify it saved:</p>
+<pre><code class="language-bash">cat instructions.txt
+</code></pre>
+<p>Use the <strong>IP</strong> as <code>--target</code> (the container doesn't know the hostname until the agent adds it).</p>
+<h3 id="run-it">Run it</h3>
+<p>Because this is real money, a small budget makes sense - the model is cheap and caching does the rest:</p>
+<pre><code class="language-bash">strix --target http://&lt;TARGET_IP&gt; -m standard --instruction-file ./instructions.txt --max-budget 5 -n
+</code></pre>
+<ul>
+<li><code>-m standard</code> - scan depth. Strix's own default is <code>deep</code> (most thorough, most expensive); <code>standard</code> is the right balance for routine web testing, and <code>quick</code> is a fast pass.</li>
+<li><code>--max-budget 5</code> - a <strong>hard USD spend cap</strong>. Strix reads real cost from OpenRouter, so this is reliable here with no extra price variables. It wraps up cleanly as it nears the cap.</li>
+<li><code>-n</code> - non-interactive progress box.</li>
+</ul>
+<p><img alt="Starting the scan" src="../assets/img/deep-dives/Pasted-image-20261231123720.png" /></p>
+<p>A little way in, the progress box shows caching already doing its job - almost all the input tokens are being read from cache rather than reprocessed:</p>
+<p><img alt="Mid-scan - input tokens are overwhelmingly cache reads" src="../assets/img/deep-dives/Pasted-image-20261231125652.png" /></p>
+<hr />
+<h2 id="part-6-watch-steer-and-read-the-results">Part 6 - Watch, steer, and read the results</h2>
+<h3 id="watch-live">Watch live</h3>
+<pre><code class="language-bash">cd ~/Downloads &amp;&amp; strix view
+</code></pre>
+<blockquote>
+<p>Run <code>strix view</code> from the <strong>parent</strong> of <code>strix_runs/</code>, not inside it.</p>
+</blockquote>
+<p>The viewer is a local dashboard on <code>127.0.0.1</code> with a private token (local-only; dies with the scan). Running <code>strix view</code> prints that URL in the terminal:</p>
+<p><img alt="The strix view command and the local viewer URL" src="../assets/img/deep-dives/Pasted-image-20261231123757.png" /></p>
+<p>Open it and you get the interactive agent graph - here, the Root Agent and its Recon Mapper early on, then the full set of specialists once they have spawned:</p>
+<p><img alt="The viewer - Root Agent and Recon Mapper" src="../assets/img/deep-dives/Pasted-image-20261231123743.png" /></p>
+<p>Click an agent to see its tasks - here the Recon Mapper working through the hosts check:</p>
+<p><img alt="Inside the Recon Mapper - tasks and the hosts check" src="../assets/img/deep-dives/Pasted-image-20261231123910.png" /></p>
+<p><img alt="The agent graph once the specialists have spawned" src="../assets/img/deep-dives/Pasted-image-20261231125550.png" /></p>
+<blockquote>
+<p><strong>About the "Your findings stay on your machine" banner.</strong> That refers to Strix and its report. What the agents read from the site still goes to OpenRouter and the backend provider - which is why you use Bedrock, or OpenRouter ZDR, for anything sensitive.</p>
+</blockquote>
+<p>You can see exactly which backend served each request at <a href="https://openrouter.ai/activity">openrouter.ai/activity</a>.</p>
+<h3 id="steer-in-real-time">Steer in real time</h3>
+<p>Send steering to the <strong>Root Agent</strong>; it propagates to all sub-agents. To wrap up early:</p>
+<pre><code class="language-text">Tell the remaining agents to wrap up and finish now. Go ahead and have the agents
+wrap up and finish the engagement.
+</code></pre>
+<h3 id="the-results">The results</h3>
+<p>This run (DeepSeek V4.1 Flash via OpenRouter) confirmed <strong>19 findings - 3 Critical, 6 High, 7 Medium, 3 Low</strong> - on the store:</p>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Critical (3)</td>
+<td>Stored XSS in <code>/feedback.php</code> → admin session theft → RCE; path-traversal LFI → RCE via <code>index.php?lang=</code>; <code>isAdmin</code> mass-assignment at <code>/register.php</code> + admin logo polyglot upload → RCE</td>
+</tr>
+<tr>
+<td>High (6)</td>
+<td><code>isAdmin</code> mass-assignment creates an admin account; admin <code>.php</code> logo upload; SSRF + local file read via <code>profile.php?avatar_url</code>; UNION SQLi in <code>/store.php?search=</code>; unauth source/DB-credential disclosure via <code>/uploads/avatars/</code>; account-takeover CSRF via GET <code>/update_profile.php</code></td>
+</tr>
+<tr>
+<td>Medium (7)</td>
+<td>Forum thread stored XSS; forum reply stored XSS; SVG-avatar stored XSS; forum author spoofing; client-side-only availability checks; user enumeration; CSRF on checkout/logout</td>
+</tr>
+<tr>
+<td>Low (3)</td>
+<td>Open redirect; session fixation; missing login rate-limiting</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Completed run - the completion box and cost" src="../assets/img/deep-dives/Pasted-image-20261231131557.png" /></p>
+<p><img alt="The finished agent graph - twelve agents" src="../assets/img/deep-dives/Pasted-image-20261231131630.png" /></p>
+<p><img alt="The Issues tab" src="../assets/img/deep-dives/Pasted-image-20261231131610.png" /></p>
+<p>Each finding opens to its detail, technical breakdown, fix, reproduction, and a standalone PoC. Here is the stored-XSS-to-RCE chain (CVSS 9.6) end to end:</p>
+<p><img alt="The finding detail - stored XSS to RCE, CVSS 9.6" src="../assets/img/deep-dives/Pasted-image-20261231131647.png" /></p>
+<p><img alt="Its technical details" src="../assets/img/deep-dives/Pasted-image-20261231131659.png" /></p>
+<p><img alt="The recommended fix" src="../assets/img/deep-dives/Pasted-image-20261231131709.png" /></p>
+<p><img alt="The reproduction steps" src="../assets/img/deep-dives/Pasted-image-20261231131723.png" /></p>
+<p><img alt="The standalone PoC script" src="../assets/img/deep-dives/Pasted-image-20261231131739.png" /></p>
+<p><img alt="The PoC continued" src="../assets/img/deep-dives/Pasted-image-20261231131752.png" /></p>
+<h3 id="the-cost">The cost</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model / provider</td>
+<td>DeepSeek V4.1 Flash via OpenRouter</td>
+</tr>
+<tr>
+<td>Requests</td>
+<td>1,046</td>
+</tr>
+<tr>
+<td>Input tokens</td>
+<td>131.6M (≈98.6% cached, with sticky sessions on)</td>
+</tr>
+<tr>
+<td>Output tokens</td>
+<td>733.5K</td>
+</tr>
+<tr>
+<td><strong>Real cost</strong></td>
+<td><strong>$0.70</strong></td>
+</tr>
+<tr>
+<td>Agents spawned</td>
+<td>12</td>
+</tr>
+</tbody>
+</table>
+<p><strong>$0.70 of real credit for a 19-finding scan</strong> - the cheapest of the three routes, and proof that sticky sessions + caching work. Compare: the same tool cost <strong>$1.61</strong> via OpenCode Go (flat-rate allowance) and <strong>$22.94</strong> via Bedrock on the smaller Casino app (where caching barely helped). OpenRouter is the easiest to set up and the cheapest per scan - but it is real money and a third-party gateway, so keep it to labs.</p>
+<h3 id="verify-by-hand-and-watch-for-cross-run-contamination">Verify by hand - and watch for cross-run contamination</h3>
+<ol>
+<li><strong>Re-run every PoC.</strong> Sandbox validation cuts hallucinations but does not eliminate them. Reproduce each finding before it goes in a deliverable.</li>
+<li><strong>Beware state from earlier scans.</strong> The "unauth source-code + DB-credential disclosure" via <code>/uploads/avatars/</code> relied on <code>imported_*.jpg</code> files that an <em>earlier</em> scan's SSRF had written to the server. The exposure is real and reproducible, but note in any write-up that the files predate this run - otherwise you are presenting a contaminated test as a clean one.</li>
+</ol>
+<h3 id="export">Export</h3>
+<p>Exit with <code>Ctrl+C</code>. Under <code>strix_runs/&lt;run_name&gt;/</code>:</p>
+<ul>
+<li><code>vulnerabilities.json</code> / <code>.csv</code> - structured findings + PoCs + remediation.</li>
+<li><code>penetration_test_report.md</code> - full report.</li>
+<li><code>vulnerabilities/vuln-000N.md</code> - one per finding.</li>
+<li><code>findings.sarif</code> - for code scanning.</li>
+</ul>
+<p>Reopen any run with <code>strix view &lt;run_name&gt;</code> from the parent directory.</p>
+<hr />
+<h2 id="which-run-output-to-keep-and-what-to-drop">Which run output to keep (and what to drop)</h2>
+<p>After a scan, <code>strix_runs/&lt;run_name&gt;/</code> holds two layers. Keep the conclusions; drop the raw internals before publishing or uploading:</p>
+<table>
+<thead>
+<tr>
+<th>Keep (conclusions)</th>
+<th>Drop for upload (raw internals)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>penetration_test_report.md</code>, <code>vulnerabilities/</code>, <code>vulnerabilities.json</code> / <code>.csv</code>, <code>findings.sarif</code>, <code>coverage.json</code></td>
+<td><code>.state/</code> (incl. <code>agents.db</code>), <code>strix.log</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>.state/</code> is Strix's working memory (it drives <code>strix view</code> replay and lets a paused scan resume) and <code>strix.log</code> is the full raw debug log - together ~90% of the folder's size, with every finding already distilled into the reports. Drop them from a <strong>copy</strong>, keep your original so <code>strix view</code> still works:</p>
+<pre><code class="language-powershell">Copy-Item -Recurse &quot;strix_runs&quot; &quot;strix_runs_public&quot;
+Remove-Item -Recurse -Force &quot;strix_runs_public\*\.state&quot;, &quot;strix_runs_public\*\strix.log&quot;
+</code></pre>
+<p>Before uploading, scan for secrets and check the platform's write-up policy:</p>
+<pre><code class="language-bash">grep -rniaoE &quot;sk-or-v1-|AKIA[A-Z0-9]{10,}|LLM_API_KEY|bearer [a-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY&quot; .
+</code></pre>
+<p>The logs also contain your local path (<code>/home/kali/...</code>, harmless) and dead <code>?token=</code> viewer tokens (one-time, <code>127.0.0.1</code>, already expired) - both gone once <code>strix.log</code> is dropped.</p>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<blockquote>
+<p><strong>Where to get help.</strong> Strix is actively developed, so a general-purpose chatbot will usually hallucinate its flags or give outdated syntax. Read the official docs at <code>docs.strix.ai</code> (get into the habit - RTFM), and for edge-case configs use the Strix Discord. The model IDs and provider settings in this guide were correct when written but move fast; the docs are the source of truth.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401 on the curl test</td>
+<td>Bad key.</td>
+</tr>
+<tr>
+<td>402 on the curl test</td>
+<td>No credits - add some (Part 3).</td>
+</tr>
+<tr>
+<td>403 on the curl test</td>
+<td>The key's credit limit is used up.</td>
+</tr>
+<tr>
+<td><code>is_free_tier</code> still <code>true</code> after paying</td>
+<td>Wait a minute and re-check; payment takes a moment to register.</td>
+</tr>
+<tr>
+<td>Old provider's prices/headers leaking in</td>
+<td><code>mv ~/.strix/cli-config.json</code> aside before setting up OpenRouter (Part 4).</td>
+</tr>
+<tr>
+<td>Caching not helping (high cost)</td>
+<td>Ensure <code>STRIX_OPENROUTER_STICKY_SESSIONS=true</code>.</td>
+</tr>
+<tr>
+<td>Findings stuck at 0</td>
+<td>The agent hasn't added <code>hacksmarter.hsm</code> to its container <code>/etc/hosts</code> - check the instruction file (Part 5).</td>
+</tr>
+<tr>
+<td>Need higher privacy</td>
+<td>Enable ZDR at <code>openrouter.ai/settings/privacy</code>, or use Bedrock for real client data.</td>
+</tr>
+<tr>
+<td><code>usermod: group 'docker' does not exist</code></td>
+<td>Install Docker: <code>sudo apt install -y docker.io</code>, enable it, re-add yourself.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="summary">Summary</h2>
+<ul>
+<li>OpenRouter is the <strong>simplest</strong> route - no base URL, session header, or price variables, because Strix reads real cost from it - but it is <strong>pay-as-you-go real money</strong> and a third-party gateway (labs only).</li>
+<li>Models are reached through a gateway over many backend providers; open-weight models (DeepSeek, GLM) have no offensive-use gate, closed models (Claude, GPT) do.</li>
+<li>Scans are cheap because of <strong>prompt caching</strong>; <strong>sticky sessions</strong> keep each agent on one backend so the cache keeps paying off.</li>
+<li>For privacy, ZDR limits storage after a request but not processing - use Bedrock for client data.</li>
+<li>The container cannot see your Kali <code>/etc/hosts</code> - add the hostname <strong>via the instruction file</strong>.</li>
+<li>Real result: <strong>19 findings for $0.70</strong> on the e-commerce store - the cheapest per-scan route. Verify every PoC, flag findings that depend on earlier scans' state, and strip <code>.state/</code> + <code>strix.log</code> before publishing.</li>
+</ul>
+    </article>
+  </div>
+
+  <footer class="wu-foot"><a class="wu-nav prev" href="strix-opencode-go.html"><span>&larr; Previous</span><b>Strix + OpenCode Go</b></a><a class="wu-nav all" href="../#deep-dives">All deep dives</a><span></span></footer>
+</main>
+<script src="../assets/js/reading.js" defer></script>
+<script src="../assets/js/sky.js" defer></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="92a94c29-3f45-4039-b0b6-ba77ecda8b3b" data-domains="akshitsec.com" data-exclude-hash="true" data-performance="true" data-errors="true"></script>
+</body>
+</html>
