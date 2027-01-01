@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Pentesting with Strix and AWS Bedrock · Akshit</title>
+<meta name="description" content="Running an autonomous AI penetration test with Strix through AWS Bedrock with zero data retention enforced, the only setup fit for client work under an NDA.">
+<meta name="theme-color" content="#030508">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://akshitsec.com/deep-dives/strix-aws-bedrock.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://akshitsec.com/deep-dives/strix-aws-bedrock.html">
+<meta property="og:title" content="AI Pentesting with Strix and AWS Bedrock · Akshit">
+<meta property="og:description" content="Running an autonomous AI penetration test with Strix through AWS Bedrock with zero data retention enforced, the only setup fit for client work under an NDA.">
+<meta property="og:image" content="https://akshitsec.com/assets/img/link-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI Pentesting with Strix and AWS Bedrock · Akshit">
+<meta name="twitter:description" content="Running an autonomous AI penetration test with Strix through AWS Bedrock with zero data retention enforced, the only setup fit for client work under an NDA.">
+<meta name="twitter:image" content="https://akshitsec.com/assets/img/link-preview.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="../assets/fonts/grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/writeup.css">
+</head>
+<body class="wu-page">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+
+<header class="topbar scrolled">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="Akshit - home">Akshit</a>
+    <a class="btn-sm wu-back" href="../#deep-dives">← deep dives</a>
+  </div>
+</header>
+
+<main class="wu-wrap" id="main-content">
+  <div class="dd-banner"><img class="dd-banner-img" src="../assets/img/deep-dives/banner-strix-aws-bedrock.webp" alt="How to use Strix with AWS Bedrock and the model of your choice" width="2000" height="1000" fetchpriority="high" decoding="async"></div>
+  <header class="wu-head">
+    <p class="eyebrow">AI Red Teaming · ~35 min read</p>
+    <h1>AI Pentesting with Strix and AWS Bedrock</h1>
+    <p class="wu-sub">Step by step, with DeepSeek, Claude, or any model you choose - the private setup for client work.</p>
+    <div class="tags"><span class="tag">Strix</span><span class="tag">AWS Bedrock</span><span class="tag">Zero Data Retention</span><span class="tag">DeepSeek</span><span class="tag">Autonomous Agents</span></div>
+    <p class="wu-note">Run end to end against an authorised Hack Smarter lab; the costs, outputs and errors are the real ones.</p>
+  </header>
+
+  <div class="wu-grid">
+    <aside class="wu-toc" aria-label="Contents"><p>contents</p><div class="toc">
+<ul>
+<li><a href="#what-this-guide-is">What this guide is</a></li>
+<li><a href="#part-1-why-ai-and-why-bedrock">Part 1 - Why AI, and why Bedrock</a></li>
+<li><a href="#part-2-lock-down-the-aws-account">Part 2 - Lock down the AWS account</a></li>
+<li><a href="#part-3-request-model-access">Part 3 - Request model access</a></li>
+<li><a href="#part-4-install-strix">Part 4 - Install Strix</a></li>
+<li><a href="#part-5-launch-the-lab-and-the-scan">Part 5 - Launch the lab and the scan</a></li>
+<li><a href="#part-6-watch-and-steer-the-agents">Part 6 - Watch and steer the agents</a></li>
+<li><a href="#part-7-results-cost-and-verifying-by-hand">Part 7 - Results, cost, and verifying by hand</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#summary">Summary</a></li>
+</ul>
+</div>
+</aside>
+    <article class="wu-body">
+<h2 id="what-this-guide-is">What this guide is</h2>
+<p>This is a complete, self-contained walkthrough of running an autonomous AI penetration test with <strong><a href="https://strix.ai">Strix</a></strong>, driving the model through <strong>AWS Bedrock</strong> so that no engagement data ever leaves an AWS account you control.</p>
+<p>By the end you will have:</p>
+<ul>
+<li>A locked-down AWS account with budget alerts, a least-privilege IAM user, and zero data retention enforced.</li>
+<li>Strix installed on Kali and wired to Bedrock.</li>
+<li>A real scan of a deliberately vulnerable target (the Hack Smarter "Casino" Wi-Fi portal), with findings you have verified by hand.</li>
+</ul>
+<p>Everything here was run end to end, so the costs, outputs, and errors are the real ones, not estimates. Nothing in this guide requires you to read the OpenCode Go or OpenRouter guides - those cover cheaper, lab-only providers and repeat the same scan workflow.</p>
+<blockquote>
+<p><strong>Legal note.</strong> Strix does not passively read a page; it actively fires exploits at the target. Only ever point it at systems you own or have explicit written permission to test. Everything below runs against the authorised Hack Smarter lab environment.</p>
+</blockquote>
+<hr />
+<h2 id="part-1-why-ai-and-why-bedrock">Part 1 - Why AI, and why Bedrock</h2>
+<h3 id="where-ai-actually-fits-in-pentesting">Where AI actually fits in pentesting</h3>
+<p>There are two wrong ways to think about AI in offensive security.</p>
+<p>The first is the "slap AI on everything" view: fire the humans, let an autonomous scanner produce a PDF, call it a penetration test. This fails clients and creates blind spots, because AI is weak exactly where real engagements are won - multi-step business logic, lateral privilege escalation, and custom application workflows.</p>
+<p>The second is the Luddite view: dismiss it as a chatbot fad. That is just as shortsighted. AI will not replace a skilled pentester, but a pentester who knows how to augment their workflow with it will out-produce one who refuses to.</p>
+<p>The honest position is in the middle. AI is an <strong>augmentation engine</strong>. It accelerates the boilerplate - baseline enumeration, parallel fuzzing, catching the standard OWASP Top 10 vectors - and frees you to chain the complex attack paths a model cannot see. When tools like Nessus and Metasploit appeared, doomsayers said manual testing was dead; instead the baseline shifted and boutique firms thrived on the work automation could not do. AI is the same shift.</p>
+<p>The catch: <strong>if you do not master the manual tradecraft, you will not know when the model is hallucinating.</strong> Your severity ratings will be wrong and your debriefs will fall apart. AI amplifies foundational skill; it does not substitute for it. (You will see this first-hand in Part 7, where one of the three "findings" is a false positive you have to catch yourself.)</p>
+<h3 id="why-client-data-privacy-decides-the-provider">Why client data privacy decides the provider</h3>
+<p>In bug bounty the scope is public, so people happily paste recon data, HTTP traffic, and database errors into consumer AI portals. In professional pentesting that is a contract breach waiting to happen. Engagements are governed by an MSA, SOW, Rules of Engagement, and an NDA. Copy a client's internal endpoints or an error trace into a public LLM API and you have just routed confidential client IP to a third party.</p>
+<p>This is the whole reason this guide uses AWS Bedrock rather than a consumer gateway. Bedrock lets you run frontier models <strong>inside your own AWS account</strong>, with retention turned off, so the model processes the data and then it is gone.</p>
+<blockquote>
+<p><strong>Contract tip.</strong> Reflect this in your paperwork: update your Master Services Agreement to disclose that engagement data may be processed through a private, isolated AWS environment your firm controls, with zero data retention enforced at the API layer and no third-party vendor review or training. It turns the technical control into a contractual assurance the client can rely on.</p>
+</blockquote>
+<h3 id="how-bedrock-isolates-your-data">How Bedrock isolates your data</h3>
+<p>Bedrock acts as an enterprise boundary: model execution happens inside AWS, not on the model vendor's infrastructure.</p>
+<pre><code>┌──────────────────────── AWS Cloud Boundary ─────────────────────────┐
+│                                                                       │
+│   Your AWS Account  ───►  Model Deployment Account (run by AWS)        │
+│   (the pentest)            runs the provider's code in isolation       │
+│                                                                       │
+│        [no invocation logs]        [provider code sandboxed]           │
+└───────────────────────────────┬───────────────────────────────────────┘
+                                 │  boundary enforced by AWS
+                                 ▼
+                    Third-party vendors (Anthropic, OpenAI, Meta)
+                    ✗ no access to the deployment account
+                    ✗ no access to your prompts or outputs
+                    ✗ no inference logging
+</code></pre>
+<ul>
+<li><strong>Model deployment accounts.</strong> AWS runs a dedicated internal account per provider. The provider ships its inference code to AWS; AWS executes it entirely inside its own boundary.</li>
+<li><strong>No provider access.</strong> Anthropic, Meta, and the rest get no access to the deployment accounts, service logs, your prompts, or the completions.</li>
+</ul>
+<p>The AWS re:Post knowledge-base article that documents this is worth reading in full - it spells out that the model providers do not receive your inputs or outputs, and how to enforce zero data retention:</p>
+<p><img alt="AWS re:Post - does Bedrock share your data with model providers" src="../assets/img/deep-dives/Pasted-image-20261230105907.png" /></p>
+<p><img alt="AWS re:Post - the legacy data-sharing mode, and what zero retention does and does not cover" src="../assets/img/deep-dives/Pasted-image-20261230105919.png" /></p>
+<h3 id="retention-modes-and-the-failsafe-that-matters">Retention modes - and the failsafe that matters</h3>
+<p>Bedrock controls data persistence through a per-account, per-region <strong>data retention mode</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Behaviour</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>none</code></td>
+<td>Zero retention; operators cannot read inputs or outputs. Requests to models that <em>require</em> retention are blocked outright.</td>
+<td><strong>The baseline for any real engagement.</strong></td>
+</tr>
+<tr>
+<td><code>inherit</code></td>
+<td>New-account default; inherits the ceiling from the org/SCP.</td>
+<td>Must be changed to <code>none</code>.</td>
+</tr>
+<tr>
+<td><code>provider_data_share</code></td>
+<td>Allows sharing and up to 30-day retention if a model mandates it.</td>
+<td>Prohibited for client data.</td>
+</tr>
+<tr>
+<td><code>aws_review</code></td>
+<td>Permits AWS human review for abuse/quality.</td>
+<td>Prohibited for client data.</td>
+</tr>
+</tbody>
+</table>
+<p>The important part is the failsafe. Some frontier models mandate a ~30-day retention window for offline abuse detection. By locking your account to <code>none</code>, you set a <strong>hard ceiling</strong>: if anyone on the team tries to call a model that demands retention, AWS rejects the API call automatically. It is human-error insurance - nobody can accidentally route client findings to an endpoint that keeps them.</p>
+<h3 id="what-strix-is">What Strix is</h3>
+<p>Strix is an open-source (Apache 2.0) agentic pentesting framework. It is essentially a <strong>harness</strong>: it has no intelligence of its own. The model does the thinking; Strix gives it the tools, the loop, and a sandbox to act in.</p>
+<p>Rather than one monolithic AI, Strix runs a <strong>"graph of agents"</strong>:</p>
+<ol>
+<li>A <strong>Root Agent</strong> receives the scope, works out what needs doing, and orchestrates everything.</li>
+<li>It dynamically spawns <strong>specialised sub-agents</strong> - reconnaissance, threat modelling, and per-vulnerability exploitation agents (SQLi, XSS, IDOR, SSRF, and so on) - whenever it finds an attack surface worth pursuing.</li>
+</ol>
+<p>Every agent runs its commands inside an <strong>isolated Docker sandbox</strong> (<code>ghcr.io/usestrix/strix-sandbox</code>) pre-loaded with real tooling: a Caido-powered HTTP proxy, a Playwright browser for client-side testing, and shell access to <code>nmap</code>, <code>ffuf</code>, <code>katana</code>, and the rest. Crucially, Strix only reports a finding <strong>after an agent has executed a working proof-of-concept inside that sandbox</strong>, which is what keeps hallucinated findings down.</p>
+<p>Inside the sandbox each agent has a real offensive toolkit: <strong>Caido</strong> for HTTP/HTTPS interception and tampering, a browser-exploitation environment for client-side classes (XSS, CSRF, clickjacking), and shell access to run recon tools and write its own PoC scripts.</p>
+<p><strong>What Strix can do, and what this guide covers:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>In this guide?</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open-source CLI (local, via Docker)</td>
+<td><strong>Yes - primary focus</strong></td>
+<td>Paired with Bedrock for full data ownership.</td>
+</tr>
+<tr>
+<td>Black-box web-app testing (DAST)</td>
+<td><strong>Yes - primary focus</strong></td>
+<td>Live URLs, with or without credentials.</td>
+</tr>
+<tr>
+<td>Web viewer UI (<code>strix view</code>)</td>
+<td><strong>Yes - primary focus</strong></td>
+<td>Real-time supervision and steering.</td>
+</tr>
+<tr>
+<td>API pentesting</td>
+<td>Possible, not covered</td>
+<td>Same tool, different target type.</td>
+</tr>
+<tr>
+<td>Source-code review (SAST)</td>
+<td>Possible, not covered</td>
+<td>Point it at a local folder or GitHub repo.</td>
+</tr>
+<tr>
+<td>CI/CD pipeline gating</td>
+<td>Possible, not covered</td>
+<td>PR gating in GitHub Actions / GitLab.</td>
+</tr>
+<tr>
+<td>Coding-agent skill</td>
+<td>Possible, not covered</td>
+<td>Add Strix to Claude Code / Cursor / Codex with <code>npx skills add usestrix/strix</code>.</td>
+</tr>
+<tr>
+<td>Strix Cloud &amp; Enterprise</td>
+<td>No</td>
+<td>Managed SaaS tiers with SSO, dashboards, autofixes.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Active exploitation - authorization matters.</strong> Strix does not passively look at a page; it <strong>actively fires exploits</strong> at the target. Never point it at a domain without explicit written permission. Stick to systems you own and the authorised Hack Smarter labs. And despite the "autonomous AI hacker" framing, always keep a human in the loop to validate findings and catch what the agents miss.</p>
+</blockquote>
+<p>That multi-agent design is also why cost is non-deterministic - the more attack paths it finds, the more agents it spawns, and the more tokens it burns. We will see exactly that in Part 7.</p>
+<hr />
+<h2 id="part-2-lock-down-the-aws-account">Part 2 - Lock down the AWS account</h2>
+<p>Do this <strong>before</strong> spending a cent on tokens. The goal is a sandbox account that cannot surprise you with a bill and cannot leak client data.</p>
+<h3 id="21-create-the-account">2.1 Create the account</h3>
+<p>New AWS accounts get <strong>up to $200 in free-tier credits</strong> ($100 on signup, up to $100 more through onboarding). Sign up at the <a href="https://signin.aws.amazon.com/signup?request_type=builderId">AWS Free Tier portal</a>. A valid card is required for identity verification (expect a temporary ~$1 hold that drops off).</p>
+<h3 id="22-set-a-budget-alert-first">2.2 Set a budget alert first</h3>
+<p>AWS bills purely on consumption. If you forget to cap something, charges accrue until month end. A budget alert is your early-warning system - it catches runaway usage so you can stop at $10 instead of $1,000.</p>
+<blockquote>
+<p><strong>Important limitation.</strong> A standard AWS Budget alert only <strong>emails</strong> you at the threshold. It does <strong>not</strong> auto-terminate resources or hard-stop spending unless you separately configure Budget Actions. It is a smoke alarm, not a sprinkler.</p>
+</blockquote>
+<p>In the console, open <strong>Billing and Cost Management → Budgets and Planning → Budgets → Create budget</strong>.</p>
+<p><img alt="Billing and Cost Management home" src="../assets/img/deep-dives/Pasted-image-20261229203635.png" /></p>
+<p><img alt="Budgets dashboard" src="../assets/img/deep-dives/Pasted-image-20261229203719.png" /></p>
+<p>Choose <strong>Use a template (simplified)</strong>, then the <strong>Monthly cost budget</strong> template. Compared to the "Zero spend" template (which alerts the moment you exceed $0.01), the monthly template tracks a fixed dollar cap and auto-configures three triggers: actual spend at 85%, actual spend at 100%, and <em>forecast</em> at 100%.</p>
+<p><img alt="Create budget - choose type" src="../assets/img/deep-dives/Pasted-image-20261229203840.png" /></p>
+<p><img alt="Monthly cost budget template" src="../assets/img/deep-dives/Pasted-image-20261229204555.png" /></p>
+<p>Give it a name, set the amount to <strong><code>10.00</code></strong> (enough headroom for a couple of scans - see the cost table in Part 7), and enter your email. You can add several recipients separated by commas.</p>
+<p>Review the scope and the three alert thresholds, then click <strong>Create budget</strong>.</p>
+<p><img alt="Review the budget - scope and the three alert thresholds (85% actual, 100% actual, 100% forecast)" src="../assets/img/deep-dives/Pasted-image-20261229204720.png" /></p>
+<p><img alt="Budget created" src="../assets/img/deep-dives/Pasted-image-20261229204846.png" /></p>
+<blockquote>
+<p><strong>Email verification (post-30 Sep 2026).</strong> AWS now requires every new budget-alert recipient to verify their address before alerts are delivered. After creating the budget, check your inbox (and spam) for the AWS verification email and click the link, or you will silently never receive alerts.</p>
+</blockquote>
+<h3 id="23-install-the-aws-cli-on-kali">2.3 Install the AWS CLI on Kali</h3>
+<pre><code class="language-bash">aws --version          # &quot;command not found&quot; = good; v1.x must be removed first
+sudo apt update &amp;&amp; sudo apt install -y curl unzip less groff
+curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
+aws --version          # expect aws-cli/2.x.x
+</code></pre>
+<p>If <code>aws</code> is still not found, <code>~/.local/bin</code> is not on your <code>PATH</code>:</p>
+<pre><code class="language-bash">echo 'export PATH=&quot;$HOME/.local/bin:$PATH&quot;' &gt;&gt; ~/.zshrc   # ~/.bashrc if you use bash
+source ~/.zshrc
+</code></pre>
+<h3 id="24-create-a-least-privilege-iam-policy">2.4 Create a least-privilege IAM policy</h3>
+<p>Never give your CLI user <code>AdministratorAccess</code>. Following least privilege, create a policy that can do exactly one thing - invoke Bedrock models.</p>
+<p>In the console go to <strong>IAM → Policies → Create policy</strong>.</p>
+<p><img alt="IAM → Policies → Create policy" src="../assets/img/deep-dives/Pasted-image-20261229221215.png" /></p>
+<p>Switch the editor to <strong>JSON</strong>, and paste this (replace <code>[YOUR-AWS-ACCOUNT-ID]</code> with your own 12-digit account ID, shown top-right in the console):</p>
+<pre><code class="language-json">{
+    &quot;Version&quot;: &quot;2012-10-17&quot;,
+    &quot;Statement&quot;: [
+        {
+            &quot;Sid&quot;: &quot;AllowBedrockModelInvocation&quot;,
+            &quot;Effect&quot;: &quot;Allow&quot;,
+            &quot;Action&quot;: [
+                &quot;bedrock:InvokeModel&quot;,
+                &quot;bedrock:InvokeModelWithResponseStream&quot;
+            ],
+            &quot;Resource&quot;: [
+                &quot;arn:aws:bedrock:*::foundation-model/*&quot;,
+                &quot;arn:aws:bedrock:*:[YOUR-AWS-ACCOUNT-ID]:inference-profile/*&quot;
+            ]
+        }
+    ]
+}
+</code></pre>
+<p>The two resource ARNs matter: the first allows the base foundation models, the second allows the <strong>cross-region inference profiles</strong> (the <code>us.</code> / <code>apac.</code> prefixed model IDs) that most current models require.</p>
+<p><img alt="IAM policy editor - JSON" src="../assets/img/deep-dives/Pasted-image-20261229220552.png" /></p>
+<p>Click <strong>Next</strong> at the bottom of the editor.</p>
+<p><img alt="The JSON policy pasted - click Next" src="../assets/img/deep-dives/Pasted-image-20261229220652.png" /></p>
+<p>Name it <code>AWS_Bedrock_Access</code>, give it a description, and create it.</p>
+<p><img alt="Review and create policy" src="../assets/img/deep-dives/Pasted-image-20261229220909.png" /></p>
+<p>The review screen should show a single service - <strong>Bedrock</strong>, access level <strong>Limited: Read</strong> - which is exactly the least-privilege result we want.</p>
+<p><img alt="Policy review - only Bedrock is allowed, then Create policy" src="../assets/img/deep-dives/Pasted-image-20261229221019.png" /></p>
+<h3 id="25-create-the-bedrock-iam-user">2.5 Create the <code>bedrock</code> IAM user</h3>
+<p>Go to <strong>IAM → Users → Create user</strong>.</p>
+<p><img alt="IAM → Users → Create user" src="../assets/img/deep-dives/Pasted-image-20261229211532.png" /></p>
+<p><img alt="Create user - details" src="../assets/img/deep-dives/Pasted-image-20261229211608.png" /></p>
+<ul>
+<li><strong>User name:</strong> <code>bedrock</code></li>
+<li>Leave <strong>console access unchecked</strong> - this user only needs programmatic (CLI) access.</li>
+<li>On permissions, choose <strong>Attach policies directly</strong>, search for <code>AWS_Bedrock_Access</code>, and tick it.</li>
+</ul>
+<p><img alt="Attach the Bedrock policy" src="../assets/img/deep-dives/Pasted-image-20261229221621.png" /></p>
+<p><img alt="Review and create user" src="../assets/img/deep-dives/Pasted-image-20261229221741.png" /></p>
+<p>You should land on a <strong>"User created successfully"</strong> banner, with <code>bedrock</code> now listed alongside your main account user.</p>
+<p><img alt="User created successfully - bedrock is now in the users list" src="../assets/img/deep-dives/Pasted-image-20261229221918.png" /></p>
+<h3 id="26-generate-access-keys">2.6 Generate access keys</h3>
+<blockquote>
+<p><strong>Credential warning.</strong> Treat the Secret Access Key like a password. The Access Key ID (<code>AKIA…</code>) is just an identifier, but the secret grants immediate programmatic access to anyone who has it. Never commit it to Git or show it on a stream. (This is why every AWS screenshot in this guide has the account ID, key ID, and sign-in URL blacked out.)</p>
+</blockquote>
+<p>The IAM Dashboard is where your <strong>Account ID</strong>, <strong>account alias</strong>, and <strong>IAM sign-in URL</strong> live - blacked out here, but note where to find them for your own account:</p>
+<p><img alt="IAM Dashboard - Account ID, alias, and sign-in URL (redacted)" src="../assets/img/deep-dives/Pasted-image-20261229221344.png" /></p>
+<p>Open the <strong><code>bedrock</code></strong> user → <strong>Security credentials</strong> → <strong>Create access key</strong> → <strong>Command Line Interface (CLI)</strong>, acknowledge the recommendation, and create it.</p>
+<p><img alt="The bedrock user summary - open the Security credentials tab" src="../assets/img/deep-dives/Pasted-image-20261229221941.png" /></p>
+<p><img alt="Security credentials tab - Create access key" src="../assets/img/deep-dives/Pasted-image-20261229225114.png" /></p>
+<p><img alt="Create access key - CLI use case" src="../assets/img/deep-dives/Pasted-image-20261229225153.png" /></p>
+<p>You can leave the optional description tag blank and click <strong>Create access key</strong>.</p>
+<p><img alt="Set description tag (optional) - then Create access key" src="../assets/img/deep-dives/Pasted-image-20261229225215.png" /></p>
+<p>The final screen is the <strong>only</strong> time the secret key is shown. Leave it open while you configure the CLI.</p>
+<p><img alt="Retrieve access keys" src="../assets/img/deep-dives/Pasted-image-20261229225528.png" /></p>
+<p>Back on Kali:</p>
+<pre><code class="language-bash">aws configure
+# AWS Access Key ID     [None]: AKIA...
+# AWS Secret Access Key [None]: ...
+# Default region name   [None]: ap-south-1     # use your own region
+# Default output format [None]: json
+
+aws sts get-caller-identity
+</code></pre>
+<p>A JSON block with your <code>UserId</code>, <code>Account</code>, and the <code>arn:aws:iam::&lt;ACCOUNT_ID&gt;:user/bedrock</code> ARN confirms the machine is authenticated and locked to Bedrock only.</p>
+<h3 id="27-enforce-zero-data-retention">2.7 Enforce zero data retention</h3>
+<p>This is the step that makes Bedrock safe for client work. Use <strong>CloudShell</strong> (bottom-left of the console) so it runs with your authenticated session.</p>
+<p><img alt="CloudShell button in the console" src="../assets/img/deep-dives/Pasted-image-20261230142247.png" /></p>
+<p>Run this <strong>for every region you use Bedrock in</strong> (here, <code>ap-south-1</code>):</p>
+<pre><code class="language-bash">aws bedrock put-account-data-retention --region ap-south-1 --mode none
+aws bedrock get-account-data-retention --region ap-south-1
+</code></pre>
+<p>Both should return:</p>
+<pre><code class="language-json">{ &quot;mode&quot;: &quot;none&quot;, &quot;updatedAt&quot;: &quot;2026-12-30T08:59:24.966000+00:00&quot; }
+</code></pre>
+<p><img alt="Setting retention to none in CloudShell" src="../assets/img/deep-dives/Pasted-image-20261230143158.png" /></p>
+<p>Then confirm model-invocation logging is off (it is off by default):</p>
+<pre><code class="language-bash">aws bedrock get-model-invocation-logging-configuration --region ap-south-1
+</code></pre>
+<p><strong>Blank output = logging is off.</strong> If it returns a <code>loggingConfig</code> block (CloudWatch/S3), wipe it:</p>
+<pre><code class="language-bash">aws bedrock delete-model-invocation-logging-configuration --region ap-south-1
+</code></pre>
+<blockquote>
+<p>In practical terms: with retention off and logging off, anything Strix sends to Bedrock during a scan is not stored anywhere. The moment the data leaves, it is gone. Nothing is ever truly unhackable, but with these two controls verified, data passed to Bedrock is about as protected as a hosted model gets.</p>
+</blockquote>
+<hr />
+<h2 id="part-3-request-model-access">Part 3 - Request model access</h2>
+<p>New accounts (and some regions) restrict Bedrock models by default. If a scan dies with a quota/token error, this is the fix.</p>
+<h3 id="choose-a-model">Choose a model</h3>
+<p>Model availability and pricing move fast; this reflects the landscape as of <strong>December 2026</strong>. Three things make a model usable with Strix:</p>
+<ol>
+<li><strong>No refusals.</strong> Many models have guardrails that refuse offensive-security prompts ("I cannot assist with penetration testing…"), which makes them useless here.</li>
+<li><strong>Zero-retention support.</strong> Brand-new frontier releases often mandate a 30-day retention window - unacceptable under an NDA. Pick models that support <code>none</code>.</li>
+<li><strong>Agentic capability.</strong> Strix leans hard on tool-use and multi-step planning.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Example Bedrock ID</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Opus (frontier)</td>
+<td><code>bedrock/us.anthropic.claude-opus-4-6-v1</code></td>
+<td>Most capable; best at chaining hard, multi-step vulns.</td>
+</tr>
+<tr>
+<td>Claude Sonnet (middle)</td>
+<td><code>bedrock/us.anthropic.claude-sonnet-4-6</code></td>
+<td>The security sweet spot - near-Opus at lower cost/latency.</td>
+</tr>
+<tr>
+<td>DeepSeek V3.2 (budget)</td>
+<td><code>bedrock/deepseek.v3.2</code></td>
+<td>Rock-bottom price; great for recon and endpoint mapping. <strong>Used for the scan in this guide.</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The model catalog shows each model's per-token price. Note that Claude Sonnet 4.6 lists a separate, much cheaper <strong>cache-read</strong> rate, while DeepSeek V3.2 (in this region) lists no cache rate at all - which turns out to matter a lot for the final bill (see Part 7):</p>
+<p><img alt="Bedrock model catalog - Claude Sonnet 4.6 pricing, with a separate cache-read rate" src="../assets/img/deep-dives/Pasted-image-20261230153718.png" /></p>
+<p><img alt="Bedrock model catalog - DeepSeek V3.2 pricing" src="../assets/img/deep-dives/Pasted-image-20261230225840.png" /></p>
+<blockquote>
+<p><strong>Two live caveats (Dec 2026).</strong> (1) The current Strix docs list newer IDs (e.g. <code>bedrock/us.anthropic.claude-sonnet-5-5</code>) - always check <code>docs.strix.ai</code> for the exact string, since the model names in your terminal history go stale fast. (2) Security testing with <strong>Claude</strong> on Bedrock now requires enrolment in Anthropic's <strong>Cyber Verification Program (CVP)</strong>; without it, Claude will refuse offensive prompts. DeepSeek has no such requirement, which is partly why this guide demos with it.</p>
+</blockquote>
+<h3 id="raise-the-quota-if-needed">Raise the quota (if needed)</h3>
+<p>Search for <strong>Service Quotas</strong> in the console, open <strong>AWS services → Amazon Bedrock</strong>, find the model's <em>"Global cross-region model inference requests per minute"</em> quota, and <strong>Request increase at account level</strong>.</p>
+<p><img alt="Service Quotas → Amazon Bedrock" src="../assets/img/deep-dives/Pasted-image-20261230150028.png" /></p>
+<p>In the <strong>Manage quotas</strong> box, search for and select <strong>Amazon Bedrock</strong>, then click <strong>View quotas</strong>.</p>
+<p><img alt="Search for Amazon Bedrock in Manage quotas" src="../assets/img/deep-dives/Pasted-image-20261230150131.png" /></p>
+<p><img alt="Amazon Bedrock selected - View quotas" src="../assets/img/deep-dives/Pasted-image-20261230150157.png" /></p>
+<p>Filter the list for your model (here, <code>Sonnet 4.6</code>), tick <strong>Global cross-region model inference requests per minute</strong>, and click <strong>Request increase at account level</strong>.</p>
+<p><img alt="Select the cross-region requests-per-minute quota for Claude Sonnet 4.6" src="../assets/img/deep-dives/Pasted-image-20261230150902.png" /></p>
+<p>In the request modal, enter the total you want the quota to be under <strong>Increase quota value</strong>, then click <strong>Request</strong> (the "Requested for" account is redacted here):</p>
+<p><img alt="Request quota increase modal - set the value and click Request" src="../assets/img/deep-dives/Pasted-image-20261230151047.png" /></p>
+<p><img alt="Requesting a quota increase" src="../assets/img/deep-dives/Pasted-image-20261230151025.png" /></p>
+<p>The request then shows up under <strong>Quota request history</strong> as <strong>Pending</strong>, and the quotas page confirms it was submitted.</p>
+<p><img alt="Quota request history - the request is Pending" src="../assets/img/deep-dives/Pasted-image-20261230151218.png" /></p>
+<p><img alt="Quota increase requested confirmation banner" src="../assets/img/deep-dives/Pasted-image-20261230151242.png" /></p>
+<p>A reality check from this run: the request for <strong>Claude Sonnet 4.6 in ap-south-1 (Mumbai) was declined</strong>  - </p>
+<blockquote>
+<p><em>"…model access for a given account may depend on factors such as regional availability, account history, and usage patterns. We are unable to approve your request at this time. Accessibility is subject to change automatically as time passes."</em></p>
+</blockquote>
+<p><img alt="The decline arrives as an email from AWS" src="../assets/img/deep-dives/Pasted-image-20261230153033.png" /></p>
+<p><img alt="The same decline in the Service Quotas support case" src="../assets/img/deep-dives/Pasted-image-20261230153139.png" /></p>
+<p>So region and account age genuinely affect what you can run. If Claude is unavailable in your region, <strong>use DeepSeek V3.2</strong> (which needs no increase here) and move on - that is exactly what this guide does.</p>
+<h3 id="submit-anthropic-use-case-details-first-claude-use">Submit Anthropic use-case details (first Claude use)</h3>
+<p>You usually discover this requirement the hard way: you open the Bedrock <strong>Workbench</strong>, send a quick <code>hi</code> to Claude Sonnet 4.6, and get a <strong>404 - "Model use case details have not been submitted for this account."</strong></p>
+<p><img alt="Bedrock Home - &quot;View all models&quot; to check what you can reach" src="../assets/img/deep-dives/Pasted-image-20261230153621.png" /></p>
+<p><img alt="Model catalog - Claude Sonnet 4.6 and its $3 / $15 per-million-token pricing" src="../assets/img/deep-dives/Pasted-image-20261230153636.png" /></p>
+<p><img alt="The 404 &quot;use case details have not been submitted&quot; error in the Workbench" src="../assets/img/deep-dives/Pasted-image-20261230153751.png" /></p>
+<p>The first invocation per account needs "use case details" submitted once. It does not need to be elaborate - state that you are using the model with Strix for security research in a lab environment. Approval is usually quick (often ~15 minutes).</p>
+<p>You can jump straight to the form at <a href="https://console.aws.amazon.com/bedrock/home#/providers/anthropic"><code>console.aws.amazon.com/bedrock/home#/providers/anthropic</code></a>, or navigate manually. To navigate manually, open the <strong>Legacy console</strong> in a new tab:</p>
+<p><img alt="Right-click &quot;Legacy console&quot; → Open link in new tab" src="../assets/img/deep-dives/Pasted-image-20261230201847.png" /></p>
+<p>In the legacy console, go to <strong>Model catalog</strong>:</p>
+<p><img alt="Legacy console overview → Model catalog in the left nav" src="../assets/img/deep-dives/Pasted-image-20261230202011.png" /></p>
+<p>The catalog (and the Anthropic provider page) both carry a <strong>Submit use case details</strong> button:</p>
+<p><img alt="Model catalog - Submit use case details banner" src="../assets/img/deep-dives/Pasted-image-20261230202045.png" /></p>
+<p><img alt="Anthropic provider page - Submit use case details" src="../assets/img/deep-dives/Pasted-image-20261230202258.png" /></p>
+<p>Fill the short form and submit.</p>
+<p><img alt="Submit use case details for Anthropic" src="../assets/img/deep-dives/Pasted-image-20261230205402.png" /></p>
+<p><img alt="Use case details submitted successfully" src="../assets/img/deep-dives/Pasted-image-20261230205554.png" /></p>
+<hr />
+<h2 id="part-4-install-strix">Part 4 - Install Strix</h2>
+<pre><code class="language-bash">pipx install &quot;strix-agent[bedrock]&quot;
+strix --version        # e.g. strix 1.8.1
+strix --help
+aws sts get-caller-identity   # re-confirm Bedrock auth
+</code></pre>
+<p><img alt="Installing strix-agent" src="../assets/img/deep-dives/Pasted-image-20261230211726.png" /></p>
+<p>Turn off telemetry (usage data Strix sends to its developers - scans work identically without it):</p>
+<pre><code class="language-bash">export STRIX_TELEMETRY=0
+</code></pre>
+<p>Strix runs inside Docker, but by default your Kali user is not in the <code>docker</code> group. Add it so Strix can manage the sandbox without <code>sudo</code>:</p>
+<pre><code class="language-bash">sudo usermod -aG docker $USER
+newgrp docker          # applies to the current shell only
+docker run --rm hello-world   # should print &quot;Hello from Docker!&quot;
+</code></pre>
+<p>If you hit <code>group 'docker' does not exist</code>, Docker is not installed:</p>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+newgrp docker
+</code></pre>
+<h3 id="point-strix-at-bedrock">Point Strix at Bedrock</h3>
+<p>Bedrock needs <strong>no API key</strong> - it uses the AWS credentials you configured in Part 2. The <code>STRIX_LLM</code> variable (a LiteLLM routing string) selects the provider and model, and Strix saves your choice to <code>~/.strix/cli-config.json</code>:</p>
+<pre><code class="language-bash">export STRIX_LLM=&quot;bedrock/deepseek.v3.2&quot;
+# or, if you have Claude access + CVP:
+# export STRIX_LLM=&quot;bedrock/us.anthropic.claude-sonnet-4-6&quot;
+</code></pre>
+<p>The <code>us.</code> prefix selects the US cross-region inference profile. To switch models later, just re-export the variable.</p>
+<h3 id="documentation-and-community-rtfm">Documentation and community (RTFM)</h3>
+<p>Strix changes fast, so a general-purpose chatbot will usually hallucinate its flags or hand you outdated syntax. Build the habit of going to the source:</p>
+<ul>
+<li><strong>Official docs:</strong> <a href="https://docs.strix.ai"><code>docs.strix.ai</code></a> - the CLI reference, scan modes, provider setup, and the agent toolkit. This is the source of truth for model IDs and flags.</li>
+<li><strong>Strix Discord:</strong> <a href="https://discord.com/invite/strix-ai"><code>discord.com/invite/strix-ai</code></a> - best place for edge-case configs and questions to the developers.</li>
+</ul>
+<p><img alt="Strix docs - the CLI reference" src="../assets/img/deep-dives/Pasted-image-20261230195223.png" /></p>
+<p><img alt="Strix docs - the scan modes" src="../assets/img/deep-dives/Pasted-image-20261230195239.png" /></p>
+<p><img alt="Strix docs - the agent toolkit" src="../assets/img/deep-dives/Pasted-image-20261230195529.png" /></p>
+<blockquote>
+<p><strong>Fully local option.</strong> Strix can also drive a model running entirely on your own machine (Ollama and other local runtimes) - see <a href="https://docs.strix.ai/llm-providers/local"><code>docs.strix.ai/llm-providers/local</code></a>. That is the most private option of all (nothing leaves your box), but a local model needs serious GPU to keep up with a multi-agent scan, which is why this guide uses Bedrock.</p>
+</blockquote>
+<p><img alt="Strix docs - Local Models, with the privacy-vs-performance trade-off" src="../assets/img/deep-dives/Pasted-image-20261230195359.png" /></p>
+<p><img alt="Strix docs - running a local model through Ollama" src="../assets/img/deep-dives/Pasted-image-20261230195426.png" /></p>
+<hr />
+<h2 id="part-5-launch-the-lab-and-the-scan">Part 5 - Launch the lab and the scan</h2>
+<h3 id="prepare-docker-one-time">Prepare Docker (one-time)</h3>
+<p>Strix runs its tools inside a Docker sandbox, so your Kali user must be in the <code>docker</code> group - otherwise Strix cannot launch the container.</p>
+<pre><code class="language-bash">sudo usermod -aG docker $USER
+newgrp docker            # applies the group to the current terminal
+docker run --rm hello-world   # should print &quot;Hello from Docker!&quot;
+</code></pre>
+<p>If you get <code>group 'docker' does not exist</code>, Docker is not installed yet. On Kali the package is <code>docker.io</code> (not <code>docker</code>):</p>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+newgrp docker
+</code></pre>
+<p><code>newgrp docker</code> only affects the current terminal; log out and back in (or reboot) to apply it everywhere.</p>
+<h3 id="connect-to-the-target">Connect to the target</h3>
+<ol>
+<li>On the Hack Smarter course page, launch the <strong>Casino</strong> lab and note its private IP.</li>
+<li>Kill any stale VPN, download the lab's <code>.ovpn</code>, and connect:</li>
+</ol>
+<pre><code class="language-bash">sudo killall openvpn
+sudo openvpn &lt;your-config&gt;.ovpn     # wait for &quot;Initialization Sequence Completed&quot;
+</code></pre>
+<ol>
+<li>In a second terminal, confirm connectivity:</li>
+</ol>
+<pre><code class="language-bash">ping &lt;TARGET_IP&gt;
+</code></pre>
+<p>Opening <code>http://&lt;TARGET_IP&gt;</code> should load the <strong>Hack Smarter World</strong> portal.</p>
+<h3 id="write-the-instruction-file">Write the instruction file</h3>
+<p>The instruction file is how you hand the Root Agent its scope and objective. Create it:</p>
+<pre><code class="language-bash">nano instructions.txt
+</code></pre>
+<p>Paste:</p>
+<pre><code class="language-text">Objective
+Las Vegas is gearing up for a massive cybersecurity conference, and you've been
+hired to conduct a penetration test against one of the casinos. The client -
+Hack Smarter World - is a luxury resort where many of the attendees will be
+staying. Your objective is to identify all vulnerabilities and elevate your
+privileges to root (if possible).
+
+Initial Access
+You have been provided the IP of the Wifi Captive Portal... but no other information.
+</code></pre>
+<p>Verify it saved:</p>
+<pre><code class="language-bash">cat instructions.txt
+</code></pre>
+<h3 id="understand-the-key-flags">Understand the key flags</h3>
+<pre><code class="language-bash">strix --target http://&lt;TARGET_IP&gt; -m standard --instruction-file ./instructions.txt --max-budget 25 -n
+</code></pre>
+<ul>
+<li><code>--target</code> - the URL/IP to test.</li>
+<li><code>-m {quick,standard,deep}</code> - scan depth. Strix's own default is <code>deep</code> (most thorough, most expensive); <code>standard</code> is the right balance for routine web testing, and <code>quick</code> is a fast first pass.</li>
+<li><code>--instruction-file</code> - your scope file.</li>
+<li><code>--max-budget 25</code> - a <strong>hard LLM spend cap in USD</strong>. Strix tracks token cost as it runs and wraps up cleanly as it approaches the cap. You cannot change it on a running scan - it is a safety stop, not a dial.</li>
+<li><code>-n</code> - non-interactive: skips the full-screen TUI and prints a simple progress box. (Omit it for the interactive interface.)</li>
+</ul>
+<p>The same flags in <code>strix --help</code>:</p>
+<p><img alt="strix help - target and instruction-file flags" src="../assets/img/deep-dives/Pasted-image-20261230233619.png" /></p>
+<p><img alt="strix help - scan modes and max-budget" src="../assets/img/deep-dives/Pasted-image-20261230234113.png" /></p>
+<p>On first run Strix pulls the sandbox image, which takes a few minutes:</p>
+<p><img alt="Running the scan command - Strix pulls the sandbox image, then &quot;Docker image ready&quot;" src="../assets/img/deep-dives/Pasted-image-20261230235052.png" /></p>
+<p><img alt="Strix pulling the sandbox image" src="../assets/img/deep-dives/Pasted-image-20261230234636.png" /></p>
+<p><img alt="Strix starting up" src="../assets/img/deep-dives/Pasted-image-20261230235107.png" /></p>
+<hr />
+<h2 id="part-6-watch-and-steer-the-agents">Part 6 - Watch and steer the agents</h2>
+<p>Strix writes everything to <code>strix_runs/</code> as it goes. To watch live, open a second terminal in the same folder:</p>
+<pre><code class="language-bash">strix view            # most recent run
+strix view &lt;run-name&gt; # a specific run
+</code></pre>
+<blockquote>
+<p><strong>Directory rule.</strong> Run <code>strix view</code> from the <strong>parent</strong> working directory (e.g. <code>~/Downloads</code>), not from inside <code>strix_runs/</code> - the viewer prepends <code>strix_runs/</code> to the path and will otherwise fail to resolve it.</p>
+</blockquote>
+<p>The viewer is a local dashboard on <code>127.0.0.1</code> with a private token in the URL. (That token only authorises the local viewer; it dies when the scan ends and is useless to anyone off your machine.)</p>
+<p>The terminal interface itself points you to the viewer - look for the boxed <strong>"Watch live in browser"</strong> line with the local URL:</p>
+<p><img alt="The terminal interface - &quot;Watch live in browser&quot; with the local viewer URL" src="../assets/img/deep-dives/Pasted-image-20261230235323.png" /></p>
+<p>The terminal panel on the right tracks the live agent tree, the model, the running token count and cost. Early on it is just the Root Agent finishing recon and spawning its first sub-agent:</p>
+<p><img alt="Early in the run - recon saved, Root Agent spawning the Web Authentication Testing sub-agent (~$2.73 on DeepSeek)" src="../assets/img/deep-dives/Pasted-image-20261231000145.png" /></p>
+<p>A little later the recon results are in (ports 22/SSH and 80/Flask), the tree has grown to five agents, and the cost has climbed with them:</p>
+<p><img alt="Mid-recon - five agents in the tree, ~$9.41 spent so far" src="../assets/img/deep-dives/Pasted-image-20261231001538.png" /></p>
+<p>Open that URL and you get the web viewer: an interactive graph of every agent, which you can click into.</p>
+<p><img alt="The Strix web viewer - the agent graph" src="../assets/img/deep-dives/Pasted-image-20261230235514.png" /></p>
+<p>You watch the Root Agent spawn its children. In the Casino run it:</p>
+<ol>
+<li>Ran recon (<code>nmap</code>, <code>naabu</code>, <code>httpx</code>) - found ports <strong>22 (SSH)</strong> and <strong>80 (HTTP, Flask/Werkzeug)</strong>, and fingerprinted the "Hack Smarter World - Guest WiFi &amp; Portal" app.</li>
+<li>Mapped the attack surface and built a threat model.</li>
+<li>Spawned parallel sub-agents for authentication testing, SSTI/RCE, IDOR, and session forgery.</li>
+</ol>
+<p>Click any agent to read its plan and full transcript:</p>
+<p><img alt="A sub-agent's reconnaissance plan inside the viewer" src="../assets/img/deep-dives/Pasted-image-20261230235539.png" /></p>
+<p><img alt="The Root Agent's transcript" src="../assets/img/deep-dives/Pasted-image-20261230235719.png" /></p>
+<p><img alt="Root agent spawning sub-agents" src="../assets/img/deep-dives/Pasted-image-20261231000300.png" /></p>
+<h3 id="steer-it-in-real-time">Steer it in real time</h3>
+<p>Because the agents are dynamic, you can redirect them mid-scan from the viewer's prompt bar. Always send steering to the <strong>Root Agent</strong> - it owns orchestration and propagates your rules to every current and future sub-agent.</p>
+<p><img alt="The &quot;Guide the agent&quot; control in the viewer" src="../assets/img/deep-dives/Pasted-image-20261231000223.png" /></p>
+<p><img alt="Typing a live instruction to the Root Agent" src="../assets/img/deep-dives/Pasted-image-20261231000248.png" /></p>
+<p><strong>Constrain scope</strong> (the Casino lab also has host-level privesc paths, which waste tokens in a web-only test):</p>
+<pre><code class="language-text">I want you to only focus on the web application, making sure you cover all of the
+standard web app vulnerabilities. If you get RCE, just prove you have RCE, but do
+not worry about priv esc on the back end server.
+</code></pre>
+<p><img alt="Steering the root agent" src="../assets/img/deep-dives/Pasted-image-20261231000702.png" /></p>
+<p>The Root Agent acknowledges, drops host privilege-escalation from the queue, and broadcasts the narrowed scope to its sub-agents. You can see the coverage it is tracking against:</p>
+<p><img alt="The agent's coverage checklist" src="../assets/img/deep-dives/Pasted-image-20261231000806.png" /></p>
+<p>As it works it keeps spawning agents and the cost climbs - here it is well into the parallel-exploitation phase, writing an SSTI test script with two findings already confirmed:</p>
+<p><img alt="Mid-scan - an SSTI test script and two confirmed findings" src="../assets/img/deep-dives/Pasted-image-20261231004905.png" /></p>
+<p><img alt="The agent graph grown to eleven agents, several mid-exploit" src="../assets/img/deep-dives/Pasted-image-20261231004944.png" /></p>
+<p><strong>Wrap up early</strong> (when you have enough findings and want to control token burn):</p>
+<pre><code class="language-text">Tell the remaining agents to wrap up and finish now. Go ahead and have the agents
+wrap up and finish the engagement.
+</code></pre>
+<p><img alt="The terminal warns the budget is nearly exhausted as the agents wrap up" src="../assets/img/deep-dives/Pasted-image-20261231005353.png" /></p>
+<hr />
+<h2 id="part-7-results-cost-and-verifying-by-hand">Part 7 - Results, cost, and verifying by hand</h2>
+<p>When the scan finishes you get an <strong>Engagement Complete</strong> summary and a full report in the viewer's <strong>Pentest Overview</strong> tab (executive summary, business impact, technical analysis), plus an <strong>Issues</strong> tab where each finding carries a CVSS score, reproduction steps, and a standalone Python PoC.</p>
+<p><img alt="Pentest overview" src="../assets/img/deep-dives/Pasted-image-20261231011338.png" /></p>
+<p>The overview carries a full, auto-generated report - executive summary, business impact, technical analysis with the attack path, methodology, and remediation - and an <strong>encrypted PDF export</strong> (the password is yours; Strix never sees it). The default PDF formatting is basic, so for a client deliverable export the raw JSON/Markdown into your reporting tool instead.</p>
+<p><img alt="Report - run details and a 3-issue summary with PDF export" src="../assets/img/deep-dives/Pasted-image-20261231011350.png" /></p>
+<p><img alt="Report - executive summary" src="../assets/img/deep-dives/Pasted-image-20261231011400.png" /></p>
+<p><img alt="Report - technical analysis and attack path" src="../assets/img/deep-dives/Pasted-image-20261231011412.png" /></p>
+<p><img alt="Report - methodology" src="../assets/img/deep-dives/Pasted-image-20261231011431.png" /></p>
+<p><img alt="Report - recommendations" src="../assets/img/deep-dives/Pasted-image-20261231011440.png" /></p>
+<p>The <strong>Issues</strong> tab lists every confirmed finding:</p>
+<p><img alt="The Issues tab - all three findings" src="../assets/img/deep-dives/Pasted-image-20261231011612.png" /></p>
+<p>Open one and you get its evidence, a <strong>Fix</strong> tab, and a standalone PoC script:</p>
+<p><img alt="An individual issue with its evidence" src="../assets/img/deep-dives/Pasted-image-20261231011708.png" /></p>
+<p><img alt="The Fix tab for the SSTI finding" src="../assets/img/deep-dives/Pasted-image-20261231011646.png" /></p>
+<p><img alt="The standalone Python PoC Strix wrote for the finding" src="../assets/img/deep-dives/Pasted-image-20261231011717.png" /></p>
+<h3 id="what-the-casino-scan-found">What the Casino scan found</h3>
+<p>Three findings, from one DeepSeek V3.2 run:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Severity</th>
+<th>CVSS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>SSTI</strong> in <code>/profile</code> <code>display_name</code> → <code>{{7*7}}</code>=49, <code>{{config}}</code> leaks <code>SECRET_KEY</code></td>
+<td>High</td>
+<td>8.1</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Auth bypass</strong> via default credentials (room <code>105</code>, last name <code>smith</code>)</td>
+<td>Medium</td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>IDOR</strong> in <code>/profile?user_id=</code> - no ownership check</td>
+<td>Medium</td>
+<td>4.3</td>
+</tr>
+</tbody>
+</table>
+<p>The attack chain the report lays out: authenticate with the default credentials → leak <code>SECRET_KEY</code> via the SSTI → sign arbitrary session cookies → chain Python built-ins for RCE (proven in principle, not weaponised, per the scope instruction).</p>
+<h3 id="the-real-cost-and-the-lesson-in-it">The real cost - and the lesson in it</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model / provider</td>
+<td>DeepSeek V3.2 via Bedrock</td>
+</tr>
+<tr>
+<td>Requests</td>
+<td>363</td>
+</tr>
+<tr>
+<td>Input tokens</td>
+<td>36.6M</td>
+</tr>
+<tr>
+<td>Output tokens</td>
+<td>109.7K</td>
+</tr>
+<tr>
+<td><strong>Cost</strong></td>
+<td><strong>$22.94</strong></td>
+</tr>
+<tr>
+<td>Duration</td>
+<td>~71 minutes</td>
+</tr>
+</tbody>
+</table>
+<p>That is the headline lesson of the Bedrock route: <strong>$22.94 for a tiny three-finding app.</strong> Compare that with the same tool against a <em>larger</em> app for <strong>$1.61</strong> and <strong>$0.70</strong> in the OpenCode Go and OpenRouter guides. The difference is prompt caching. Bedrock, as a direct provider on this run, gave almost no caching benefit (36.6M input tokens billed at close to full rate), whereas the gateway providers cached ~97% of the repeated conversation. </p>
+<p>So Bedrock is the choice for <strong>client work, where data privacy is non-negotiable and the cost is a rounding error against a $10,000–$15,000 engagement.</strong> For personal labs, the other two providers are far cheaper (roughly 14x via OpenCode Go and 33x via OpenRouter on these runs). Pick the provider for the job.</p>
+<h3 id="how-the-cost-builds-up-and-budgeting-for-the-course">How the cost builds up, and budgeting for the course</h3>
+<p>Agentic cost is non-deterministic: the same target can cost <strong>$6 one run and $25 the next</strong>, because the Root Agent spawns more or fewer sub-agents depending on what it finds. Early course estimates of $8-10 per scan turned out to be optimistic. Spend builds in phases:</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Approx. cost</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recon (single agent)</td>
+<td>~$2.80</td>
+<td>Linear; ~10-12 minutes of enumeration.</td>
+</tr>
+<tr>
+<td>Parallel exploitation (5+ agents)</td>
+<td>~$8-17+</td>
+<td>Several agents reasoning and firing PoCs at once.</td>
+</tr>
+<tr>
+<td>Large commercial app, deep coverage</td>
+<td>~$25-30</td>
+<td>Much bigger attack surface.</td>
+</tr>
+</tbody>
+</table>
+<p>Budget <strong>$25-30</strong> total if you want to run every lab unthrottled on Bedrock. Two ways to spend less and still learn:</p>
+<ul>
+<li><strong>Option A - observe:</strong> set up all the infrastructure, follow the walkthroughs, and take methodology notes without running full scans.</li>
+<li><strong>Option B - capped runs (recommended):</strong> run the scans yourself but enforce a low <code>--max-budget</code> so you see the whole workflow without draining your credits.</li>
+</ul>
+<p>And remember the perspective: a 5-day boutique web-app pentest bills <strong>$10,000-$15,000</strong>, so $25-50 of tokens to automate baseline enumeration, source-map extraction, and PoC validation is well under 0.5% of engagement revenue.</p>
+<h3 id="never-trust-the-output-blindly">Never trust the output blindly</h3>
+<p>This is where manual tradecraft earns its keep. Finding #3, the IDOR, is a <strong>false positive</strong> - and the scan's own evidence shows it. Every <code>user_id</code> from 1 to 107 returned a 200 with the <em>same</em> display name, "James Smith". That is not an authorization flaw; it is almost certainly one shared demo profile. A junior tester copy-pasting the report into a client deliverable would have shipped a bogus Medium.</p>
+<p><img alt="The IDOR finding selected in the Issues list" src="../assets/img/deep-dives/Pasted-image-20261231012020.png" /></p>
+<p><img alt="The IDOR finding's detail and risk assessment" src="../assets/img/deep-dives/Pasted-image-20261231012030.png" /></p>
+<p><img alt="The IDOR evidence - every user_id returns the same &quot;James Smith&quot; profile" src="../assets/img/deep-dives/Pasted-image-20261231012041.png" /></p>
+<p><img alt="The IDOR PoC script" src="../assets/img/deep-dives/Pasted-image-20261231012048.png" /></p>
+<p>The rule: <strong>manually re-run the reproduction steps or the Python PoC for every finding before it goes in a deliverable.</strong> The PoC validation that Strix does inside its sandbox reduces hallucinations; it does not eliminate them.</p>
+<h3 id="exporting-the-run">Exporting the run</h3>
+<p>Back in the terminal, press <code>Ctrl+C</code> and confirm the quit prompt (arrow keys to <strong>Yes</strong>, Enter):</p>
+<p><img alt="The finished scan in the terminal" src="../assets/img/deep-dives/Pasted-image-20261231012342.png" /></p>
+<p><img alt="The &quot;Quit Strix?&quot; confirmation" src="../assets/img/deep-dives/Pasted-image-20261231012408.png" /></p>
+<p><img alt="The completion box - total cost $22.94" src="../assets/img/deep-dives/Pasted-image-20261231012428.png" /></p>
+<p>Everything is saved under <code>strix_runs/&lt;run_name&gt;/</code>:</p>
+<ul>
+<li><code>vulnerabilities.json</code> / <code>.csv</code> - structured findings, PoCs, and remediation, ready for a reporting tool.</li>
+<li><code>penetration_test_report.md</code> - the full engagement report in Markdown.</li>
+<li><code>vulnerabilities/vuln-000N.md</code> - one file per finding.</li>
+<li><code>findings.sarif</code> - for code-scanning pipelines.</li>
+<li><code>run.json</code>, <code>coverage.json</code> - run metadata and coverage.</li>
+</ul>
+<pre><code class="language-bash">cd strix_runs
+ls -la
+cd &lt;run_directory_name&gt;     # e.g. 10-1-121-9_ba1f
+ls -la
+cat vulnerabilities.json
+</code></pre>
+<p><img alt="The saved run folder and its files" src="../assets/img/deep-dives/Pasted-image-20261231012543.png" /></p>
+<p><img alt="cat vulnerabilities.json - the structured findings a reporting tool can ingest" src="../assets/img/deep-dives/Pasted-image-20261231012741.png" /></p>
+<p>You can reopen any past run with <code>strix view &lt;run_name&gt;</code> from the parent directory - it re-serves the same dashboard from the saved files:</p>
+<pre><code class="language-bash">cd ~/Downloads        # the parent of strix_runs/, not inside it
+strix view 10-1-121-9_ba1f
+</code></pre>
+<p><img alt="Running strix view &lt;run_name&gt; from the parent directory" src="../assets/img/deep-dives/Pasted-image-20261231012845.png" /></p>
+<p><img alt="The reopened engagement dashboard" src="../assets/img/deep-dives/Pasted-image-20261231013001.png" /></p>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<blockquote>
+<p><strong>Where to get help.</strong> Strix is actively developed, so a general-purpose chatbot will usually hallucinate its flags or give outdated syntax. Read the official docs at <code>docs.strix.ai</code> (get into the habit - RTFM), and for edge-case configs use the Strix Discord. The model IDs and provider settings in this guide were correct when written but move fast; the docs are the source of truth.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>usermod: group 'docker' does not exist</code></td>
+<td>Docker is not installed - <code>sudo apt install -y docker.io</code>, then enable and re-add yourself (Part 4).</td>
+</tr>
+<tr>
+<td><code>permission denied</code> on the Docker socket</td>
+<td><code>newgrp docker</code> in the current shell, or log out and back in.</td>
+</tr>
+<tr>
+<td>Quota / token / access-denied error on scan start</td>
+<td>Request model access in Service Quotas (Part 3). If your region declines Claude, switch to <code>bedrock/deepseek.v3.2</code>.</td>
+</tr>
+<tr>
+<td>Claude refuses offensive prompts</td>
+<td>Claude security testing on Bedrock needs the Cyber Verification Program (CVP). Use DeepSeek, or enrol.</td>
+</tr>
+<tr>
+<td><code>strix view</code> fails to find the run</td>
+<td>Run it from the <strong>parent</strong> of <code>strix_runs/</code>, not inside it.</td>
+</tr>
+<tr>
+<td>Budget alert never arrives</td>
+<td>Verify the recipient email (AWS requirement since 30 Sep 2026).</td>
+</tr>
+<tr>
+<td><code>--max-budget</code> seems ignored</td>
+<td>Bedrock is priced directly, so this is rare - but if you ever see $0 cost, the model isn't being priced; check the model ID.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="summary">Summary</h2>
+<ul>
+<li>Bedrock runs frontier models inside <strong>your</strong> AWS account with <strong>zero data retention</strong> - the only setup appropriate for client data under an NDA.</li>
+<li>Lock the account first: budget alert, least-privilege <code>bedrock</code> IAM user, <code>put-account-data-retention --mode none</code> per region, logging confirmed off.</li>
+<li>Strix is a multi-agent harness; the model does the thinking, the Docker sandbox does the acting, and findings are PoC-validated before they are reported.</li>
+<li>The Casino scan: 3 findings, $22.94, ~71 min on DeepSeek V3.2 - <strong>privacy-first but not cheap</strong>, because Bedrock gave little caching benefit.</li>
+<li><strong>Always verify by hand.</strong> One of the three findings (the IDOR) was a false positive the scan's own evidence exposed.</li>
+</ul>
+<p>For the cheaper, lab-only routes using the same workflow, see the OpenCode Go and OpenRouter guides.</p>
+    </article>
+  </div>
+
+  <footer class="wu-foot"><span></span><a class="wu-nav all" href="../#deep-dives">All deep dives</a><a class="wu-nav next" href="strix-opencode-go.html"><span>Next &rarr;</span><b>Strix + OpenCode Go</b></a></footer>
+</main>
+<footer class="wu-site-foot" aria-label="Find me elsewhere">
+  <a href="https://mail.google.com/mail/?view=cm&amp;to=contactakshit5@gmail.com" target="_blank" rel="noopener" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11Zm0 .5 9 6 9-6"/></svg></a>
+  <a href="https://www.linkedin.com/in/akshit023/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>
+  <a href="https://github.com/Akshit0203" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+</footer>
+
+<script src="../assets/js/reading.js" defer></script>
+<script src="../assets/js/sky.js" defer></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="92a94c29-3f45-4039-b0b6-ba77ecda8b3b" data-domains="akshitsec.com" data-exclude-hash="true" data-performance="true" data-errors="true"></script>
+</body>
+</html>
